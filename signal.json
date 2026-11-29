@@ -1,8 +1,8 @@
 {
  "status": "HOLD",
  "reason": "no_session",
- "time_utc": "2026-11-29T05:45:00+00:00",
- "price": 3654.58,
+ "time_utc": "2026-11-29T06:00:00+00:00",
+ "price": 3654.57,
  "entry": null,
  "sl": null,
  "tp": null,
@@ -10,13 +10,13 @@
  "tp_distance": null,
  "r": null,
  "atr": 0.22,
- "adx": 9.58,
+ "adx": 9.96,
  "above_ema200": true,
  "delayed_minutes": null,
  "mode": "TEST",
  "source_type": "SPOT",
  "news_file_stale": false,
  "disclaimer": "این سیگنال‌ها آزمایشی/تست‌نشده‌اند، توصیه مالی نیستند و ریسک ضرر دارند.",
- "generated_at": "2026-11-29T05:45:38.594112+00:00",
+ "generated_at": "2026-11-29T06:01:02.470775+00:00",
  "setup": null
 }
