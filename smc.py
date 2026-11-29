@@ -6,7 +6,7 @@ BUY (SELL is the exact mirror image, done by flipping the prices):
   4. BOS   : a candle CLOSES above Hc after Lc
   5. OB    : last strong bearish candle at the start of that leg (around Lc); at most SMC_OB_MAX_AGE candles old
   6. retest: price returns into the OB for the first time, and a strong bullish candle closes above the OB
-  Also: daily bias must agree, high-volatility hours only, at most one setup-C signal per Tehran day."""
+  Also (switchable in config.py): daily bias, time window, at most one setup-C signal per Tehran day."""
 import numpy as np
 import pandas as pd
 from zoneinfo import ZoneInfo
@@ -19,7 +19,7 @@ TEHRAN = ZoneInfo("Asia/Tehran")
 _NEEDED = ["Open", "High", "Low", "Close", "atr"]
 
 def in_window(close_ts):
-    """'High volatility hours' = C.SMC_SESSIONS (DST aware), start inclusive / end exclusive; weekends closed."""
+    """Time window = C.SMC_SESSIONS (DST aware), start inclusive / end exclusive; weekends closed."""
     u = close_ts.tz_convert("UTC")
     if u.weekday() >= 5:
         return False
@@ -67,46 +67,28 @@ def find_structure(m, L):
         return {"Hb": Hb, "Hc": Hc, "Lc": Lc, "bos": Lc[0] + 1 + int(hit[0])}
     return None
 
-def order_block(m, lc_pos, i_rel):
-    """Last strong bearish candle at/just before the swing low that started the BOS leg (positions lc-3 .. lc+1)."""
+def order_block(m, lc_pos, i_rel, bos_pos=None):
+    """Last strong bearish candle (BUY orientation). Two readings of 'the last down candle before the up move':
+    "base": at/just before the swing low that started the leg (positions lc-3 .. lc+1)      <- original reading
+    "push": the last one before the BOS candle (at most SMC_PUSH_LOOKBACK candles back, never before the swing low)"""
     O, Cl, H, Lo = (m[c].values for c in ("Open", "Close", "High", "Low"))
-    for k in range(min(i_rel, lc_pos + 1), max(0, lc_pos - 3) - 1, -1):
+    if getattr(C, "SMC_OB_MODE", "base") == "push" and bos_pos is not None:
+        ks = range(bos_pos - 1, max(lc_pos, bos_pos - getattr(C, "SMC_PUSH_LOOKBACK", 10)) - 1, -1)
+    else:
+        ks = range(min(i_rel, lc_pos + 1), max(0, lc_pos - 3) - 1, -1)
+    for k in ks:
         rng = H[k] - Lo[k]
         if Cl[k] < O[k] and rng > 0 and (O[k] - Cl[k]) >= C.SMC_OB_BODY_MIN * rng:
             return k
     return None
 
-def evaluate_smc_at(df, i, ctx=None, news=None):
-    """HOLD reasons in order: no_data, no_session, volatility_spike, no_bias, daily_limit, open_signal, no_structure,
-    no_ob, stale_ob, ob_broken, no_retest, ob_touched, no_reaction, sl_too_wide."""
-    ctx = ctx or {}
-    close_ts, open_ts = df.index[i] + TF, df.index[i]
+_ORDER = ["open_signal", "no_structure", "no_ob", "stale_ob", "ob_broken", "no_retest", "ob_touched", "no_reaction", "sl_too_wide"]
 
-    def hold(reason, side=None):
-        return {"status": "HOLD", "reason": reason, "side": side, "time_utc": close_ts.isoformat(), "setup": "C"}
-
-    if i + 1 < C.MIN_CANDLES or i - 7 < 0:
-        return hold("no_data")
-    if S.has_gap(df.iloc[: i + 1]) or df.iloc[i - 7: i + 1][_NEEDED].isna().any().any():
-        return hold("no_data")
-    r = df.iloc[i]
-    atr = float(r["atr"])
-    if atr <= 0:
-        return hold("no_data")
-    if not in_window(close_ts):
-        return hold("no_session")
-    rng = float(r["High"] - r["Low"])
-    if rng > C.RANGE_MAX_ATR * atr:
-        return hold("volatility_spike")
-    side = daily_bias(df, i)
-    if side is None:
-        return hold("no_bias")
+def _evaluate_side(df, i, r, atr, ctx, side, close_ts, hold):
+    """Everything after the filters, for ONE direction (BUY orientation; SELL is mirrored)."""
     buy = side == "BUY"
-    if ctx.get("c_day") == close_ts.tz_convert(TEHRAN).date().isoformat():
-        return hold("daily_limit", side)                   # one setup-C signal per day (so also: no new trade after a stop)
     if (ctx.get("open") or {}).get(side):
         return hold("open_signal", side)
-
     w = df.iloc[max(0, i - C.SMC_LOOKBACK + 1): i + 1]
     m = w[["Open", "High", "Low", "Close"]] if buy else _mirror(w)
     i_rel = len(w) - 1
@@ -115,7 +97,7 @@ def evaluate_smc_at(df, i, ctx=None, news=None):
         return hold("no_structure", side)
     if pat["bos"] >= i_rel:                                # the BOS candle is the signal candle itself: no retest yet
         return hold("no_retest", side)
-    ob = order_block(m, pat["Lc"][0], i_rel)
+    ob = order_block(m, pat["Lc"][0], i_rel, pat["bos"])
     if ob is None:
         return hold("no_ob", side)
     if i_rel - ob > C.SMC_OB_MAX_AGE:
@@ -163,3 +145,45 @@ def evaluate_smc_at(df, i, ctx=None, news=None):
             "ob_low": round(zone_lo, 2), "ob_high": round(zone_hi, 2), "ob_time_utc": w.index[ob].isoformat(),
             "bos_time_utc": w.index[pat["bos"]].isoformat(), "bos_level": round(bos_level, 2),
             "choch_level": round(choch_level, 2), "bias": side, "source_type": C.SOURCE_TYPE}
+
+def evaluate_smc_at(df, i, ctx=None, news=None):
+    """HOLD reasons in order: no_data, no_session, volatility_spike, no_bias, daily_limit, open_signal, no_structure,
+    no_ob, stale_ob, ob_broken, no_retest, ob_touched, no_reaction, sl_too_wide.
+    Switches in config.py (default = strict if missing): SMC_USE_BIAS (daily bias decides the direction; off = both
+    directions are tried), SMC_ONE_PER_DAY (max one setup-C signal per Tehran day), SMC_SESSIONS (time window)."""
+    ctx = ctx or {}
+    close_ts, open_ts = df.index[i] + TF, df.index[i]
+
+    def hold(reason, side=None):
+        return {"status": "HOLD", "reason": reason, "side": side, "time_utc": close_ts.isoformat(), "setup": "C"}
+
+    if i + 1 < C.MIN_CANDLES or i - 7 < 0:
+        return hold("no_data")
+    if S.has_gap(df.iloc[: i + 1]) or df.iloc[i - 7: i + 1][_NEEDED].isna().any().any():
+        return hold("no_data")
+    r = df.iloc[i]
+    atr = float(r["atr"])
+    if atr <= 0:
+        return hold("no_data")
+    if not in_window(close_ts):
+        return hold("no_session")
+    rng = float(r["High"] - r["Low"])
+    if rng > C.RANGE_MAX_ATR * atr:
+        return hold("volatility_spike")
+    if getattr(C, "SMC_USE_BIAS", True):
+        bias = daily_bias(df, i)
+        if bias is None:
+            return hold("no_bias")
+        sides = [bias]
+    else:
+        sides = ["BUY", "SELL"]
+    if getattr(C, "SMC_ONE_PER_DAY", True) and ctx.get("c_day") == close_ts.tz_convert(TEHRAN).date().isoformat():
+        return hold("daily_limit", sides[0] if len(sides) == 1 else None)
+    best = None
+    for side in sides:
+        res = _evaluate_side(df, i, r, atr, ctx, side, close_ts, hold)
+        if res["status"] == "SIGNAL":
+            return res
+        if best is None or _ORDER.index(res["reason"]) > _ORDER.index(best["reason"]):
+            best = res                                     # report the reason of the direction that got furthest
+    return best
