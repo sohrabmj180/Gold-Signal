@@ -111,3 +111,12 @@ SMC_SESSIONS = (("Europe/London", "08:00", "12:00"), ("America/New_York", "09:00
 TD_OUTPUTSIZE = 5000          # ~ 54 trading days of M15: enough history for the daily bias
 # ---- Owner change: setup B is switched OFF (A and C keep running) ----
 ENABLE_SETUP_B = False
+# ---- Setup C: which candle is the order block? "base" = at the swing low that started the leg (original reading),
+#      "push" = the last strong bearish candle right before the BOS candle ----
+SMC_OB_MODE = "base"
+SMC_PUSH_LOOKBACK = 10
+
+# ---- Owner change: setup C is "free": no London/New York window, no daily bias, no one-per-day limit ----
+SMC_SESSIONS = (("Asia/Tehran", "05:00", "23:00"),)       # same working hours as setup A (bot is off 23:00-05:00)
+SMC_USE_BIAS = False                                      # both directions are tried
+SMC_ONE_PER_DAY = False
