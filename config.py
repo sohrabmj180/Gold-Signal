@@ -120,3 +120,5 @@ SMC_PUSH_LOOKBACK = 10
 SMC_SESSIONS = (("Asia/Tehran", "05:00", "23:00"),)       # same working hours as setup A (bot is off 23:00-05:00)
 SMC_USE_BIAS = False                                      # both directions are tried
 SMC_ONE_PER_DAY = False
+# ---- Owner change: order block = the last strong candle against the move, right before the BOS candle ----
+SMC_OB_MODE = "push"
