@@ -2,7 +2,7 @@
  "status": "HOLD",
  "reason": "weak_trend",
  "time_utc": "2026-12-01T09:00:00+00:00",
- "price": 3650.33,
+ "price": 3650.3,
  "entry": null,
  "sl": null,
  "tp": null,
@@ -17,6 +17,6 @@
  "source_type": "SPOT",
  "news_file_stale": false,
  "disclaimer": "این سیگنال‌ها آزمایشی/تست‌نشده‌اند، توصیه مالی نیستند و ریسک ضرر دارند.",
- "generated_at": "2026-12-01T09:00:58.542354+00:00",
+ "generated_at": "2026-12-01T09:05:43.616579+00:00",
  "setup": null
 }
