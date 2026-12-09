@@ -202,7 +202,7 @@ def to_outbox(state, events, now):
         state["outbox"].append({"n": state["out_id"], "sid": e["sid"], "kind": kind, "text": text, "chart": chart,
                                 "ts": now.isoformat()})
         state["out_id"] += 1
-      def advance(state, df, now):
+def advance(state, df, now):
     """Process every closed candle since last time, then look for new levels on the last candle."""
     events = []
     lp = pd.Timestamp(state["last_processed"]) if state["last_processed"] else None
