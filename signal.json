@@ -1,22 +1,30 @@
 {
- "status": "HOLD",
- "reason": "low_adx",
- "time_utc": "2026-12-08T12:15:00+00:00",
- "price": 3777.94,
- "entry": null,
- "sl": null,
- "tp": null,
- "sl_distance": null,
- "tp_distance": null,
- "r": null,
- "atr": 6.68,
- "adx": 9.57,
- "above_ema200": true,
- "delayed_minutes": null,
- "mode": "TEST",
- "source_type": "SPOT",
- "news_file_stale": false,
- "disclaimer": "این سیگنال‌ها آزمایشی/تست‌نشده‌اند، توصیه مالی نیستند و ریسک ضرر دارند.",
- "generated_at": "2026-12-08T12:15:38.707434+00:00",
- "setup": null
+ "generated_at": "2026-12-09T01:40:44.033610+00:00",
+ "market_open": true,
+ "last_candle_utc": "2026-12-09T01:35:00+00:00",
+ "price": 3750.2,
+ "signals": [
+  {
+   "id": 1,
+   "side": "BUY",
+   "order": 3745.28,
+   "sl": 3740.28,
+   "tps": [
+    3750.28,
+    3755.28,
+    3760.28,
+    3765.28
+   ],
+   "level": 3747.28,
+   "status": "PENDING",
+   "tp_hit": 0,
+   "created": "2026-12-09T01:40:00+00:00",
+   "entry_time": null
+  }
+ ],
+ "levels": {
+  "high": 3772.16,
+  "low": 3747.28
+ },
+ "pip_usd": 0.1
 }
