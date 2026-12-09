@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-09T06:15:00+00:00",
+ "last_processed": "2026-12-09T06:20:00+00:00",
  "next_id": 5,
  "signals": {
   "2": {
@@ -22,7 +22,7 @@
    "entry_time": null,
    "close_time": null,
    "msg_id": 195,
-   "age": 45
+   "age": 46
   },
   "4": {
    "id": 4,
@@ -43,7 +43,7 @@
    "entry_time": null,
    "close_time": null,
    "msg_id": 200,
-   "age": 18
+   "age": 19
   }
  },
  "used": [
