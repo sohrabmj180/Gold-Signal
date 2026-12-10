@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>زیمکس گلوبال</title>
+<title>زیمکس ZMAX</title>
 <style>
 :root{--tx:#14213d;--mu:#6b7280;--bd:#e5e7eb;--brand:#1f4fbf;--buy:#15803d;--sell:#c62828;--warn:#fff7e0;--warntx:#7a5b00}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--tx);font-family:Tahoma,system-ui,sans-serif;line-height:1.7}
-.top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--bd);background:#fff;position:sticky;top:0;z-index:5}
-.top img{width:46px;height:46px;border-radius:10px}
-.top b{font-size:20px;color:var(--brand)}
+@font-face{font-family:"Falsafeh";font-weight:700;font-style:normal;font-display:swap;
+src:local("Falsafeh-Bold"),local("Falsafeh Bold"),url("Falsafeh-Bold.woff2") format("woff2"),url("Falsafeh-Bold.woff") format("woff"),url("Falsafeh-Bold.ttf") format("truetype"),url("Falsafeh-Bold.otf") format("opentype")}
+.top{display:flex;align-items:center;justify-content:center;padding:14px 16px;border-bottom:1px solid var(--bd);background:#fff;position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-family:"Falsafeh",Tahoma,system-ui,sans-serif;font-weight:700;font-size:34px;line-height:1.3;color:#0b1b3a;text-align:center;letter-spacing:1px}
 main{max-width:720px;margin:auto;padding:14px}
 .c{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .w{background:var(--warn);color:var(--warntx);border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px}
@@ -30,7 +31,7 @@ main{max-width:720px;margin:auto;padding:14px}
 </style>
 </head>
 <body>
-<div class="top"><img alt="Zmax Global" src="data:image/jpeg;base64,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\"><b>زیمکس گلوبال</b></div>
+<div class="top"><h1>زیمکس <span dir="ltr">ZMAX</span></h1></div>
 <main>
 <div class="w" id="err" style="display:none">⚠️ آخرین اجرای ربات خطا داشت؛ اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.</div>
 <div class="w" id="closed" style="display:none">بازار بسته است یا داده‌ی تازه‌ای نرسیده؛ تا شروع دوباره‌ی بازار سیگنال جدیدی نمی‌آید.</div>
@@ -51,7 +52,7 @@ main{max-width:720px;margin:auto;padding:14px}
 </script>
 </div>
 </div>
-<div class="n" style="margin:-4px 4px 12px">ابزار رسم از نوار ابزار کنار چارت در دسترسه. رسم‌ها با بستن صفحه ذخیره نمی‌شن.</div>
+<div class="n" style="margin:-4px 4px 12px">ابزار رسم از نوار سمت راست چارت در دسترسه. رسم‌ها با بستن صفحه ذخیره نمی‌شن.</div>
 
 <div class="c">
 <div class="t">اردرهای فعال</div>
