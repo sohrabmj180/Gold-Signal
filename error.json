@@ -1,5 +1,0 @@
-{
- "time_utc": "2026-12-10T05:56:26.047756+00:00",
- "error": "RuntimeError('TwelveData HTTP 500')",
- "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liq.py\", line 454, in main\n    run()\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liq.py\", line 435, in run\n    df = clean_candles(fetch(), now)\n                       ^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liq.py\", line 398, in fetch_m5\n    raise RuntimeError(f\"TwelveData HTTP {r.status_code}\")\nRuntimeError: TwelveData HTTP 500\n"
-}
