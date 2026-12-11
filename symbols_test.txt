@@ -1,0 +1,20 @@
+=== symbol test (read only) ===
+time now: 2026-12-11 14:37 UTC
+
+--- Twelve Data (5-minute candles, with your key) ---
+TD  DJI: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
+TD  NDX: ERROR 404  This symbol is available starting with the Grow or Venture plan. Consider upgrading now at https://twelvedata.com/pricing
+TD  IXIC: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
+TD  SPX: ERROR 404  This symbol is available starting with the Pro or Venture plan. Consider upgrading now at https://twelvedata.com/pricing
+TD  US30: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
+TD  NAS100: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
+TD  DJIA: OK  last candle 2026-12-11 14:30:00 UTC  close 21.52  (NYSE, ETF)
+TD  XAU/USD: OK  last candle 2026-12-11 14:35:00 UTC  close 3717.48222  (?, Precious Metal)
+
+--- Yahoo Finance (no key; 'age' = how old the newest candle is) ---
+YF  ^DJI (Dow Jones index): OK  last candle 2026-12-11 14:38 UTC  age 0 min  close 49178.10  (3 candles in 1 day)
+YF  ^NDX (Nasdaq 100 index): OK  last candle 2026-12-11 14:38 UTC  age 0 min  close 25972.23  (3 candles in 1 day)
+YF  YM=F (Dow futures): OK  last candle 2026-12-11 14:28 UTC  age 10 min  close 49129.00  (115 candles in 1 day)
+YF  NQ=F (Nasdaq 100 futures): OK  last candle 2026-12-11 14:28 UTC  age 10 min  close 26057.25  (114 candles in 1 day)
+
+NOTE: US index markets are closed on weekends and outside US hours; an old 'last candle' then is normal.
