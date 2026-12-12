@@ -1,0 +1,13 @@
+=== iTick test (read only) ===
+time now: 2026-12-12 05:30 UTC
+
+api-free.itick.org indices/kline region=US code=DJI: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+api-free.itick.org indices/kline region=US code=NDX: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+api-free.itick.org indices/kline region=US code=US30: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+api-free.itick.org indices/kline region=US code=NAS100: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+api-free.itick.org indices/kline region=GB code=DJI: OK  5 bars, newest 2026-12-11 20:55 UTC (age 516 min), close 48984.87
+api-free.itick.org indices/kline region=GB code=NDX: OK  5 bars, newest 2026-12-11 20:55 UTC (age 516 min), close 26309.953
+api-free.itick.org indices/kline region=GB code=US30: OK  5 bars, newest 2026-12-11 21:40 UTC (age 472 min), close 49080.6
+api-free.itick.org indices/kline region=GB code=NAS100: OK  5 bars, newest 2026-12-11 21:45 UTC (age 467 min), close 26320.260000000002
+
+NOTE: US index markets are closed on weekends and outside US hours; an old newest bar then is normal.
