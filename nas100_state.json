@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "last_processed": "2026-12-11T21:45:00+00:00",
+ "next_id": 1,
+ "signals": {},
+ "used": [],
+ "day": {
+  "date": "",
+  "n": 0
+ },
+ "outbox": [],
+ "out_id": 1
+}
