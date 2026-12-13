@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "last_processed_time": null,
+ "open": {
+  "BUY": null,
+  "SELL": null
+ },
+ "last_signal_time": {
+  "BUY": null,
+  "SELL": null
+ },
+ "last_sl_time": {
+  "BUY": null,
+  "SELL": null
+ },
+ "signals": {},
+ "unsent": [],
+ "reports": {
+  "daily": "",
+  "weekly": "",
+  "monthly": ""
+ },
+ "next_id": 1,
+ "c_day": ""
+}

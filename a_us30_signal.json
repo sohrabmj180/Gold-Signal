@@ -1,0 +1,22 @@
+{
+ "status": "HOLD",
+ "reason": "no_data",
+ "time_utc": null,
+ "price": null,
+ "entry": null,
+ "sl": null,
+ "tp": null,
+ "sl_distance": null,
+ "tp_distance": null,
+ "r": null,
+ "atr": null,
+ "adx": null,
+ "above_ema200": null,
+ "delayed_minutes": null,
+ "mode": "LIVE",
+ "source_type": "SPOT",
+ "news_file_stale": false,
+ "disclaimer": "این سیگنال‌ها آزمایشی/تست‌نشده‌اند، توصیه مالی نیستند و ریسک ضرر دارند.",
+ "generated_at": "2026-12-13T18:55:34.941324+00:00",
+ "setup": null
+}
