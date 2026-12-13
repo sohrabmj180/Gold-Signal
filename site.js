@@ -2,9 +2,9 @@ var ZM=(function(){
 var TG="https://t.me/Zmaxglobal";
 var NAV=[["home","index.html","🏠","صفحه اصلی"],["gold","gold.html","🥇","سیگنال طلا"],["us30","us30.html","🏛️","سیگنال داوجونز"],["nas100","nas100.html","💻","سیگنال نزدک"]];
 var INST={
- gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"signal.json",log:"liq_log.csv"},
- us30:{name:"داوجونز",en:"US30",tv:"TVC:DJI",sig:"us30_signal.json",log:"us30_log.csv"},
- nas100:{name:"نزدک",en:"NAS100",tv:"NASDAQ:NDX",sig:"nas100_signal.json",log:"nas100_log.csv"}
+ gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"signal.json",log:"liq_log.csv",alog:"signals_log.csv"},
+ us30:{name:"داوجونز",en:"US30",tv:"TVC:DJI",sig:"us30_signal.json",log:"us30_log.csv",alog:"a_us30_log.csv"},
+ nas100:{name:"نزدک",en:"NAS100",tv:"NASDAQ:NDX",sig:"nas100_signal.json",log:"nas100_log.csv",alog:"a_nas100_log.csv"}
 };
 var PLANE='<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M9.78,18.65L10.06,14.42L17.74,7.5C18.08,7.19 17.67,7.04 17.22,7.31L7.74,13.3L3.64,12C2.76,11.75 2.75,11.14 3.84,10.7L19.81,4.54C20.54,4.21 21.24,4.72 20.96,5.84L18.24,18.65C18.05,19.56 17.5,19.78 16.74,19.36L12.6,16.3L10.61,18.23C10.38,18.46 10.19,18.65 9.78,18.65Z"/></svg>';
 var lastBot=null;
@@ -21,6 +21,23 @@ function parseCSV(t){
 }
 function getJSON(u){return fetch(u+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function getCSV(u){return fetch(u+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(parseCSV)}
+/* setup A (EMA pullback) rows are converted to the same shape as the liquidity rows so one weekly chart can show both */
+function normA(rows){
+  return rows.filter(function(r){return r.delivery==="sent"&&r.setup!=="B"&&r.setup!=="C"}).map(function(r){
+    return {created_utc:r.time_utc,side:r.side,status:r.status,tp_hit:r.status==="TP"?"1":"0",entry_time_utc:r.time_utc,src:"A"};
+  });
+}
+function getAll(I){
+  return Promise.all([getCSV(I.log).catch(function(){return []}),getCSV(I.alog).catch(function(){return []})])
+    .then(function(x){return {liq:x[0],a:normA(x[1])}});
+}
+function aLine(a){
+  if(!a.length)return "";
+  function c(s){return a.filter(function(r){return r.status===s}).length}
+  return "الگوی A (پولبک EMA): "+fn(a.length)+" سیگنال | TP "+fn(c("TP"))+" | SL "+fn(c("SL"))+" | منقضی "+fn(c("EXPIRED"))+" | باز "+fn(c("OPEN"));
+}
+function lastOf(rows){var best=null,bt=-1;rows.forEach(function(r){var t=Date.parse(r.created_utc);if(!isNaN(t)&&t>=bt){bt=t;best=r}});return best}
+function lastLabel(r){if(r.src==="A")return (r.side==="SELL"?"فروش":"خرید")+" (الگوی A)";return r.side==="SELL"?"Sell Limit":"Buy Limit"}
 
 function tv(box,name,cfg){
   var w=document.createElement("div"); w.className="tradingview-widget-container"; w.style.cssText="height:100%;width:100%";
@@ -75,11 +92,15 @@ function statGrid(s){
   var items=[["سیگنال",s.n],["ورود فعال",s.filled],["TP1",s.tp1],["TP2",s.tp2],["TP3",s.tp3],["TP4",s.tp4],["SL",s.sl],["لغو",s.canc]];
   return '<div class="st">'+items.map(function(x){return '<div>'+x[0]+'<b>'+fn(x[1])+'</b></div>'}).join("")+'</div>';
 }
-var LEGEND='<div class="lg"><span><i style="background:#16a34a"></i>رسیده به TP1 یا بیشتر</span><span><i style="background:#dc2626"></i>SL</span><span><i style="background:#9ca3af"></i>سایر (لغو، در انتظار...)</span></div>';
-function fillWeekly(boxId,file){
-  getCSV(file).then(function(rows){
+var LEGEND='<div class="lg"><span><i style="background:#16a34a"></i>رسیده به TP1 یا بیشتر (الگوی A: رسیدن به هدف)</span><span><i style="background:#dc2626"></i>SL</span><span><i style="background:#9ca3af"></i>سایر (لغو، در انتظار...)</span></div>';
+function fillWeekly(boxId,smId,I){
+  getAll(I).then(function(x){
+    var rows=x.liq.concat(x.a);
     el(boxId).innerHTML=rows.length?('<div class="wk">'+weeklySVG(rows)+'</div>'+LEGEND):'<div class="n">هنوز سیگنالی ثبت نشده است.</div>';
-  }).catch(function(){el(boxId).innerHTML='<div class="n">هنوز داده‌ای برای این بخش وجود ندارد.</div>'});
+    var h=x.liq.length?statGrid(summary(x.liq)):"", al=aLine(x.a);
+    if(al)h+='<div class="n" style="margin-top:6px">'+al+'</div>';
+    el(smId).innerHTML=h;
+  });
 }
 
 /* ---------- shell: header, hamburger menu, footer ---------- */
@@ -99,16 +120,16 @@ function home(){
   +'<p class="p">زیمکس گلوبال یک کانال تحلیل و سیگنال‌دهی در بازار فارکس و شاخص‌های جهانی است. فارکس (Forex) بزرگ‌ترین بازار مالی دنیاست؛ ارزها، فلزات گران‌بها مثل طلا و شاخص‌های سهام آمریکا در روزهای کاری تقریباً شبانه‌روز معامله می‌شوند و قیمت آن‌ها هر لحظه تغییر می‌کند.</p>'
   +'<p class="p">در کانال ما در سه بخش سیگنال ارائه می‌شود: <b>طلا (XAU/USD)</b>، <b>شاخص داوجونز (US30)</b> و <b>شاخص نزدک (NAS100)</b>. سیگنال‌ها بر پایه‌ی شناسایی سقف‌ها و کف‌های نقدینگی ساخته می‌شوند؛ یعنی نقطه‌هایی که معامله‌گران زیادی حد ضرر خود را پشت آن‌ها گذاشته‌اند و قیمت معمولاً برای جمع کردن آن نقدینگی به سمتشان می‌رود.</p>'
   +'<p class="p">سیگنال‌ها به‌صورت <b>اردر گذاری</b> و <b>قبل از رسیدن قیمت</b> در کانال منتشر می‌شوند. هر سیگنال شامل قیمت اردر، حد ضرر و چهار هدف (TP1 تا TP4) است. بعد از فعال شدن اردر و رسیدن قیمت به هر هدف، ربات همان لحظه در کانال اطلاع می‌دهد.</p>'
+  +'<p class="p">علاوه بر اردرهای نقدینگی، سیگنال‌های ورود لحظه‌ای بر پایه‌ی پولبک قیمت به میانگین متحرک (الگوی A) هم در کانال منتشر می‌شود و آمارشان کنار بقیه‌ی آمارها نمایش داده می‌شود.</p>'
   +'<p class="p">مدیر کانال: <b>علیرضا نیازی</b></p>'
   +'</div>'
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">قیمت لحظه‌ای</h2>'
   +['gold','us30','nas100'].map(function(k){return '<div class="n" style="margin:6px 4px 2px">'+INST[k].name+' ('+INST[k].en+')</div><div class="c quote" id="q-'+k+'"></div>'}).join("")
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">آمار هفتگی سیگنال‌ها</h2>'
   +['gold','us30','nas100'].map(function(k){return '<div class="c"><h2>'+INST[k].name+'</h2><div id="wk-'+k+'"><div class="n">در حال بارگذاری...</div></div><div id="sm-'+k+'" style="margin-top:8px"></div></div>'}).join("")
-  +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و عددها مستقیم از ثبت سیگنال‌های ربات محاسبه می‌شوند.</div>';
+  +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و عددها مستقیم از ثبت سیگنال‌های ربات محاسبه می‌شوند. سیگنال‌های الگوی A هم در همین ستون‌ها حساب می‌شوند.</div>';
   ['gold','us30','nas100'].forEach(function(k){
-    quote("q-"+k,INST[k].tv); fillWeekly("wk-"+k,INST[k].log);
-    getCSV(INST[k].log).then(function(rows){if(rows.length)el("sm-"+k).innerHTML=statGrid(summary(rows))}).catch(function(){});
+    quote("q-"+k,INST[k].tv); fillWeekly("wk-"+k,"sm-"+k,INST[k]);
   });
 }
 
@@ -174,12 +195,13 @@ function instPage(key){
       el("sigs").innerHTML="سیگنال‌دهی این بخش به‌زودی فعال می‌شود.";
       el("up").textContent="";
     });
-    getCSV(I.log).then(function(rows){
-      el("stats").innerHTML=statGrid(summary(rows));
-      var last=rows[rows.length-1];
-      el("last").textContent=last?("آخرین سیگنال: "+(last.side==="SELL"?"Sell Limit":"Buy Limit")+" — "+fa(last.created_utc)):"هنوز سیگنالی منتشر نشده است.";
+    getAll(I).then(function(x){
+      var rows=x.liq.concat(x.a);
+      el("stats").innerHTML=statGrid(summary(x.liq))+(x.a.length?'<div class="n" style="margin-top:6px">'+aLine(x.a)+'</div>':"");
+      var last=lastOf(rows);
+      el("last").textContent=last?("آخرین سیگنال: "+lastLabel(last)+" — "+fa(last.created_utc)):"هنوز سیگنالی منتشر نشده است.";
       el("wk-"+key).innerHTML=rows.length?('<div class="wk">'+weeklySVG(rows)+'</div>'+LEGEND):"";
-    }).catch(function(){el("stats").innerHTML=statGrid(summary([]));el("last").textContent="هنوز سیگنالی منتشر نشده است."});
+    });
     if(key==="gold")fetch("error.json?t="+Date.now()).then(function(r){el("err").style.display=r.ok?"block":"none"}).catch(function(){});
   }
   load(); setInterval(load,60000);
