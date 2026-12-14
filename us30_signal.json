@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-14T17:05:28.899566+00:00",
+ "generated_at": "2026-12-14T17:10:34.373497+00:00",
  "market_open": true,
- "last_candle_utc": "2026-12-14T17:00:00+00:00",
- "price": 48801.31,
+ "last_candle_utc": "2026-12-14T17:05:00+00:00",
+ "price": 48755.31,
  "signals": [],
  "levels": {
   "high": 49441.96,
