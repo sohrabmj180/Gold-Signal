@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-14T10:20:00+00:00",
+ "last_processed": "2026-12-14T10:25:00+00:00",
  "next_id": 17,
  "signals": {
   "15": {
@@ -22,28 +22,7 @@
    "entry_time": null,
    "close_time": null,
    "msg_id": 241,
-   "age": 33
-  },
-  "16": {
-   "id": 16,
-   "side": "BUY",
-   "level_id": "L202612140815",
-   "level": 3687.72,
-   "order": 3685.72,
-   "sl": 3680.72,
-   "tps": [
-    3690.72,
-    3695.72,
-    3700.72,
-    3705.72
-   ],
-   "created": "2026-12-14T08:50:00+00:00",
-   "status": "ACTIVE",
-   "tp_hit": 0,
-   "entry_time": "2026-12-14T10:15:00+00:00",
-   "close_time": null,
-   "msg_id": 249,
-   "age": 19
+   "age": 34
   }
  },
  "used": [
@@ -69,5 +48,5 @@
   "n": 4
  },
  "outbox": [],
- "out_id": 48
+ "out_id": 49
 }
