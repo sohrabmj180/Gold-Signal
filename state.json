@@ -1,25 +1,54 @@
 {
  "version": 1,
- "last_processed_time": "2026-12-14T05:15:00+00:00",
+ "last_processed_time": "2026-12-14T05:30:00+00:00",
  "open": {
   "BUY": null,
-  "SELL": null
+  "SELL": 8
  },
  "last_signal_time": {
   "BUY": "2026-12-03T18:45:00+00:00",
-  "SELL": "2026-11-25T09:30:00+00:00"
+  "SELL": "2026-12-14T05:45:00+00:00"
  },
  "last_sl_time": {
   "BUY": "2026-12-03T21:30:00+00:00",
   "SELL": null
  },
- "signals": {},
+ "signals": {
+  "8": {
+   "status": "OPEN",
+   "reason": null,
+   "side": "SELL",
+   "time_utc": "2026-12-14T05:45:00+00:00",
+   "reference_price": 3705.92,
+   "entry": 3705.92,
+   "sl": 3717.22,
+   "tp": 3683.31,
+   "r": 11.31,
+   "sl_distance": 11.31,
+   "tp_distance": 22.61,
+   "atr": 6.66,
+   "adx": 31.09,
+   "above_ema200": false,
+   "touch_time_utc": "2026-12-14T05:15:00+00:00",
+   "source_type": "SPOT",
+   "setup": "A",
+   "id": 8,
+   "sent": true,
+   "delivery": "sent",
+   "mode": "LIVE",
+   "close_time_utc": null,
+   "result_r": null,
+   "delayed_minutes": 1,
+   "late": false,
+   "msg_id": 238
+  }
+ },
  "unsent": [],
  "reports": {
   "daily": "2026-12-07",
   "weekly": "2026-12-04",
   "monthly": "2026-11-21"
  },
- "next_id": 8,
+ "next_id": 9,
  "c_day": ""
 }
