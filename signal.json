@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-14T10:15:37.903296+00:00",
+ "generated_at": "2026-12-14T10:20:38.375296+00:00",
  "market_open": true,
- "last_candle_utc": "2026-12-14T10:10:00+00:00",
- "price": 3689.82,
+ "last_candle_utc": "2026-12-14T10:15:00+00:00",
+ "price": 3684.95,
  "signals": [
   {
    "id": 15,
@@ -33,15 +33,15 @@
     3705.72
    ],
    "level": 3687.72,
-   "status": "PENDING",
+   "status": "ACTIVE",
    "tp_hit": 0,
    "created": "2026-12-14T08:50:00+00:00",
-   "entry_time": null
+   "entry_time": "2026-12-14T10:15:00+00:00"
   }
  ],
  "levels": {
   "high": 3716.78,
-  "low": 3687.72
+  "low": null
  },
  "pip_usd": 0.1
 }

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-14T10:10:00+00:00",
+ "last_processed": "2026-12-14T10:15:00+00:00",
  "next_id": 17,
  "signals": {
   "15": {
@@ -22,7 +22,7 @@
    "entry_time": null,
    "close_time": null,
    "msg_id": 241,
-   "age": 31
+   "age": 32
   },
   "16": {
    "id": 16,
@@ -38,12 +38,12 @@
     3705.72
    ],
    "created": "2026-12-14T08:50:00+00:00",
-   "status": "PENDING",
+   "status": "ACTIVE",
    "tp_hit": 0,
-   "entry_time": null,
+   "entry_time": "2026-12-14T10:15:00+00:00",
    "close_time": null,
    "msg_id": 249,
-   "age": 17
+   "age": 18
   }
  },
  "used": [
@@ -69,5 +69,5 @@
   "n": 4
  },
  "outbox": [],
- "out_id": 47
+ "out_id": 48
 }
