@@ -1,1 +1,2 @@
 id,created_utc,side,level,order,sl,tp1,tp2,tp3,tp4,status,tp_hit,entry_time_utc,close_time_utc
+1,2026-12-14T01:30:00+00:00,SELL,49490.7,49490.7,49560.7,49440.7,49390.7,49340.7,49290.7,PENDING,0,,
