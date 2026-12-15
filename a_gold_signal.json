@@ -1,8 +1,8 @@
 {
  "status": "HOLD",
  "reason": "weak_trend",
- "time_utc": "2026-12-15T16:45:00+00:00",
- "price": 3693.59,
+ "time_utc": "2026-12-15T17:00:00+00:00",
+ "price": 3699.42,
  "entry": null,
  "sl": null,
  "tp": null,
@@ -10,13 +10,13 @@
  "tp_distance": null,
  "r": null,
  "atr": 9.07,
- "adx": 17.07,
- "above_ema200": false,
+ "adx": 16.81,
+ "above_ema200": true,
  "delayed_minutes": null,
  "mode": "LIVE",
  "source_type": "SPOT",
  "news_file_stale": false,
  "disclaimer": "این سیگنال‌ها آزمایشی/تست‌نشده‌اند، توصیه مالی نیستند و ریسک ضرر دارند.",
- "generated_at": "2026-12-15T16:45:40.028358+00:00",
+ "generated_at": "2026-12-15T17:00:57.447350+00:00",
  "setup": null
 }
