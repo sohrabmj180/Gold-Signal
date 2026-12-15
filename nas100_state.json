@@ -1,29 +1,8 @@
 {
  "version": 1,
- "last_processed": "2026-12-15T07:20:00+00:00",
+ "last_processed": "2026-12-15T07:25:00+00:00",
  "next_id": 7,
  "signals": {
-  "5": {
-   "id": 5,
-   "side": "BUY",
-   "level_id": "L202612142100",
-   "level": 25894.09,
-   "order": 25894.09,
-   "sl": 25824.09,
-   "tps": [
-    25944.09,
-    25994.09,
-    26044.09,
-    26094.09
-   ],
-   "created": "2026-12-15T01:30:00+00:00",
-   "status": "PENDING",
-   "tp_hit": 0,
-   "entry_time": null,
-   "close_time": null,
-   "msg_id": 269,
-   "age": 71
-  },
   "6": {
    "id": 6,
    "side": "SELL",
@@ -43,7 +22,7 @@
    "entry_time": "2026-12-15T07:10:00+00:00",
    "close_time": null,
    "msg_id": 276,
-   "age": 21
+   "age": 22
   }
  },
  "used": [
@@ -59,5 +38,5 @@
   "n": 2
  },
  "outbox": [],
- "out_id": 13
+ "out_id": 14
 }
