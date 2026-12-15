@@ -2,9 +2,9 @@ var ZM=(function(){
 var TG="https://t.me/Zmaxglobal";
 var NAV=[["home","index.html","🏠","صفحه اصلی"],["gold","gold.html","🥇","سیگنال طلا"],["us30","us30.html","🏛️","سیگنال داوجونز"],["nas100","nas100.html","💻","سیگنال نزدک"]];
 var INST={
- gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"signal.json",log:"liq_log.csv",alog:"signals_log.csv"},
- us30:{name:"داوجونز",en:"US30",tv:"TVC:DJI",sig:"us30_signal.json",log:"us30_log.csv",alog:"a_us30_log.csv"},
- nas100:{name:"نزدک",en:"NAS100",tv:"NASDAQ:NDX",sig:"nas100_signal.json",log:"nas100_log.csv",alog:"a_nas100_log.csv"}
+ gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"signal.json",log:"liq_log.csv",asig:"a2_gold_signal.json",alog:"a2_gold_log.csv"},
+ us30:{name:"داوجونز",en:"US30",tv:"TVC:DJI",sig:"",log:"",asig:"a2_us30_signal.json",alog:"a2_us30_log.csv"},
+ nas100:{name:"نزدک",en:"NAS100",tv:"NASDAQ:NDX",sig:"",log:"",asig:"a2_nas100_signal.json",alog:"a2_nas100_log.csv"}
 };
 var PLANE='<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M9.78,18.65L10.06,14.42L17.74,7.5C18.08,7.19 17.67,7.04 17.22,7.31L7.74,13.3L3.64,12C2.76,11.75 2.75,11.14 3.84,10.7L19.81,4.54C20.54,4.21 21.24,4.72 20.96,5.84L18.24,18.65C18.05,19.56 17.5,19.78 16.74,19.36L12.6,16.3L10.61,18.23C10.38,18.46 10.19,18.65 9.78,18.65Z"/></svg>';
 var lastBot=null;
@@ -21,20 +21,27 @@ function parseCSV(t){
 }
 function getJSON(u){return fetch(u+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function getCSV(u){return fetch(u+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(parseCSV)}
-/* setup A (EMA pullback) rows are converted to the same shape as the liquidity rows so one weekly chart can show both */
+/* setup A rows have the same columns as the liquidity log, so one weekly chart can show both */
 function normA(rows){
-  return rows.filter(function(r){return r.delivery==="sent"&&r.setup!=="B"&&r.setup!=="C"}).map(function(r){
-    return {created_utc:r.time_utc,side:r.side,status:r.status,tp_hit:r.status==="TP"?"1":"0",entry_time_utc:r.time_utc,src:"A"};
+  return rows.filter(function(r){return r.created_utc}).map(function(r){
+    return {created_utc:r.created_utc,side:r.side,status:r.status,tp_hit:r.tp_hit,entry_time_utc:r.entry_time_utc,src:"A"};
   });
 }
 function getAll(I){
-  return Promise.all([getCSV(I.log).catch(function(){return []}),getCSV(I.alog).catch(function(){return []})])
-    .then(function(x){return {liq:x[0],a:normA(x[1])}});
+  function g(f){return f?getCSV(f).catch(function(){return []}):Promise.resolve([])}
+  return Promise.all([g(I.log),g(I.alog)]).then(function(x){return {liq:x[0],a:normA(x[1])}});
 }
-function aLine(a){
-  if(!a.length)return "";
+function statGridA(a){
   function c(s){return a.filter(function(r){return r.status===s}).length}
-  return "الگوی A (پولبک EMA): "+fn(a.length)+" سیگنال | TP "+fn(c("TP"))+" | SL "+fn(c("SL"))+" | منقضی "+fn(c("EXPIRED"))+" | باز "+fn(c("OPEN"));
+  function reach(k){return a.filter(function(r){return parseInt(r.tp_hit||"0",10)>=k}).length}
+  var items=[["سیگنال",a.length],["TP1",reach(1)],["TP2",reach(2)],["SL",c("SL")],["منقضی",c("EXPIRED")],["باز",c("ACTIVE")]];
+  return '<div class="st">'+items.map(function(x){return '<div>'+x[0]+'<b>'+fn(x[1])+'</b></div>'}).join("")+'</div>';
+}
+function statsHTML(x){
+  var h="";
+  if(x.liq.length)h+='<div class="n" style="margin:4px 0">اردرهای نقدینگی</div>'+statGrid(summary(x.liq));
+  if(x.a.length)h+='<div class="n" style="margin:8px 0 4px">الگوی A (پولبک EMA)</div>'+statGridA(x.a);
+  return h;
 }
 function lastOf(rows){var best=null,bt=-1;rows.forEach(function(r){var t=Date.parse(r.created_utc);if(!isNaN(t)&&t>=bt){bt=t;best=r}});return best}
 function lastLabel(r){if(r.src==="A")return (r.side==="SELL"?"فروش":"خرید")+" (الگوی A)";return r.side==="SELL"?"Sell Limit":"Buy Limit"}
@@ -92,14 +99,12 @@ function statGrid(s){
   var items=[["سیگنال",s.n],["ورود فعال",s.filled],["TP1",s.tp1],["TP2",s.tp2],["TP3",s.tp3],["TP4",s.tp4],["SL",s.sl],["لغو",s.canc]];
   return '<div class="st">'+items.map(function(x){return '<div>'+x[0]+'<b>'+fn(x[1])+'</b></div>'}).join("")+'</div>';
 }
-var LEGEND='<div class="lg"><span><i style="background:#16a34a"></i>رسیده به TP1 یا بیشتر (الگوی A: رسیدن به هدف)</span><span><i style="background:#dc2626"></i>SL</span><span><i style="background:#9ca3af"></i>سایر (لغو، در انتظار...)</span></div>';
+var LEGEND='<div class="lg"><span><i style="background:#16a34a"></i>رسیده به TP1 یا بیشتر</span><span><i style="background:#dc2626"></i>SL</span><span><i style="background:#9ca3af"></i>سایر (لغو، در انتظار...)</span></div>';
 function fillWeekly(boxId,smId,I){
   getAll(I).then(function(x){
     var rows=x.liq.concat(x.a);
     el(boxId).innerHTML=rows.length?('<div class="wk">'+weeklySVG(rows)+'</div>'+LEGEND):'<div class="n">هنوز سیگنالی ثبت نشده است.</div>';
-    var h=x.liq.length?statGrid(summary(x.liq)):"", al=aLine(x.a);
-    if(al)h+='<div class="n" style="margin-top:6px">'+al+'</div>';
-    el(smId).innerHTML=h;
+    el(smId).innerHTML=statsHTML(x);
   });
 }
 
@@ -118,16 +123,16 @@ function home(){
   el("app").innerHTML=
    '<div class="c"><h2>درباره‌ی زیمکس گلوبال</h2>'
   +'<p class="p">زیمکس گلوبال یک کانال تحلیل و سیگنال‌دهی در بازار فارکس و شاخص‌های جهانی است. فارکس (Forex) بزرگ‌ترین بازار مالی دنیاست؛ ارزها، فلزات گران‌بها مثل طلا و شاخص‌های سهام آمریکا در روزهای کاری تقریباً شبانه‌روز معامله می‌شوند و قیمت آن‌ها هر لحظه تغییر می‌کند.</p>'
-  +'<p class="p">در کانال ما در سه بخش سیگنال ارائه می‌شود: <b>طلا (XAU/USD)</b>، <b>شاخص داوجونز (US30)</b> و <b>شاخص نزدک (NAS100)</b>. سیگنال‌ها بر پایه‌ی شناسایی سقف‌ها و کف‌های نقدینگی ساخته می‌شوند؛ یعنی نقطه‌هایی که معامله‌گران زیادی حد ضرر خود را پشت آن‌ها گذاشته‌اند و قیمت معمولاً برای جمع کردن آن نقدینگی به سمتشان می‌رود.</p>'
-  +'<p class="p">سیگنال‌ها به‌صورت <b>اردر گذاری</b> و <b>قبل از رسیدن قیمت</b> در کانال منتشر می‌شوند. هر سیگنال شامل قیمت اردر، حد ضرر و چهار هدف (TP1 تا TP4) است. بعد از فعال شدن اردر و رسیدن قیمت به هر هدف، ربات همان لحظه در کانال اطلاع می‌دهد.</p>'
-  +'<p class="p">علاوه بر اردرهای نقدینگی، سیگنال‌های ورود لحظه‌ای بر پایه‌ی پولبک قیمت به میانگین متحرک (الگوی A) هم در کانال منتشر می‌شود و آمارشان کنار بقیه‌ی آمارها نمایش داده می‌شود.</p>'
+  +'<p class="p">در کانال ما در سه بخش سیگنال ارائه می‌شود: <b>طلا (XAU/USD)</b>، <b>شاخص داوجونز (US30)</b> و <b>شاخص نزدک (NAS100)</b>.</p>'
+  +'<p class="p"><b>الگوی A (پولبک):</b> در هر سه بخش، سیگنال ورود لحظه‌ای بر پایه‌ی پولبک قیمت به میانگین متحرک در تایم‌فریم ۵ دقیقه منتشر می‌شود. همراه هر سیگنال اعلام می‌شود که ورود فعال است. حد ضرر ۶۰ پیپ و دو هدف ۱۲۰ و ۲۴۰ پیپ دارد و رسیدن قیمت به هدف در کانال اطلاع داده می‌شود.</p>'
+  +'<p class="p"><b>اردر نقدینگی (بخش طلا):</b> سقف‌ها و کف‌های نقدینگی، یعنی نقطه‌هایی که معامله‌گران زیادی حد ضرر خود را پشت آن‌ها گذاشته‌اند و قیمت معمولاً برای جمع کردن آن به سمتشان می‌رود، شناسایی می‌شوند و سیگنال اردر گذاری <b>قبل از رسیدن قیمت</b> با حد ضرر و چهار هدف در کانال منتشر می‌شود.</p>'
   +'<p class="p">مدیر کانال: <b>علیرضا نیازی</b></p>'
   +'</div>'
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">قیمت لحظه‌ای</h2>'
   +['gold','us30','nas100'].map(function(k){return '<div class="n" style="margin:6px 4px 2px">'+INST[k].name+' ('+INST[k].en+')</div><div class="c quote" id="q-'+k+'"></div>'}).join("")
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">آمار هفتگی سیگنال‌ها</h2>'
   +['gold','us30','nas100'].map(function(k){return '<div class="c"><h2>'+INST[k].name+'</h2><div id="wk-'+k+'"><div class="n">در حال بارگذاری...</div></div><div id="sm-'+k+'" style="margin-top:8px"></div></div>'}).join("")
-  +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و عددها مستقیم از ثبت سیگنال‌های ربات محاسبه می‌شوند. سیگنال‌های الگوی A هم در همین ستون‌ها حساب می‌شوند.</div>';
+  +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و عددها مستقیم از ثبت سیگنال‌های ربات محاسبه می‌شوند. اردرهای نقدینگی و سیگنال‌های الگوی A هر دو در همین ستون‌ها حساب می‌شوند.</div>';
   ['gold','us30','nas100'].forEach(function(k){
     quote("q-"+k,INST[k].tv); fillWeekly("wk-"+k,"sm-"+k,INST[k]);
   });
@@ -153,22 +158,23 @@ function goldPrice(){
 function showSignals(d){
   var box=el("sigs"), list=d.signals||[];
   if(!list.length){
-    box.innerHTML="اردر فعالی نیست؛ ربات نقدینگی‌ها را زیر نظر دارد و در صورت پیدا شدن، قبل از رسیدن قیمت سیگنال می‌دهد.";
+    box.innerHTML="سیگنال فعالی نیست؛ ربات بازار را زیر نظر دارد و در صورت پیدا شدن شرایط، سیگنال می‌دهد.";
   }else{
     var h="";
     list.forEach(function(s){
-      var sell=s.side==="SELL", cls=sell?"s":"b";
-      h+='<div class="sg"><div class="t '+cls+'">'+(sell?"🔴 Sell Limit":"🟢 Buy Limit")+'</div>';
+      var sell=s.side==="SELL", cls=sell?"s":"b", mk=s.kind==="market";
+      h+='<div class="sg"><div class="t '+cls+'">'+(mk?(sell?"🔴 فروش (الگوی A)":"🟢 خرید (الگوی A)"):(sell?"🔴 Sell Limit":"🟢 Buy Limit"))+'</div>';
       h+='<div class="n">'+(s.status==="ACTIVE"?"ورود فعال شد":"در انتظار رسیدن قیمت به اردر")+' — '+fa(s.created)+'</div>';
-      h+='<div class="row"><span>Order</span><b>'+num(s.order)+'</b></div>';
+      h+='<div class="row"><span>'+(mk?"Entry":"Order")+'</span><b>'+num(s.order)+'</b></div>';
       h+='<div class="row"><span>SL</span><b class="s">'+num(s.sl)+'</b></div>';
       (s.tps||[]).forEach(function(t,k){h+='<div class="row"><span>TP'+(k+1)+(k<s.tp_hit?' ✅':'')+'</span><b class="b">'+num(t)+'</b></div>'});
-      h+='<div class="n">نقدینگی '+(sell?"سقف":"کف")+': '+num(s.level)+'</div></div>';
+      if(!mk)h+='<div class="n">نقدینگی '+(sell?"سقف":"کف")+': '+num(s.level)+'</div>';
+      h+='</div>';
     });
     box.innerHTML=h;
   }
   var lv=d.levels||{};
-  el("lv").textContent="نقدینگی‌های زیر نظر: سقف "+num(lv.high)+" | کف "+num(lv.low);
+  el("lv").textContent=(lv.high!=null||lv.low!=null)?("نقدینگی‌های زیر نظر: سقف "+num(lv.high)+" | کف "+num(lv.low)):"";
 }
 
 function instPage(key){
@@ -181,23 +187,25 @@ function instPage(key){
     :'<div class="n" style="margin:6px 4px 2px">قیمت لحظه‌ای '+I.name+' ('+I.en+')</div><div class="c quote" id="q-'+key+'"></div>')
   +'<div class="c chart" id="chart"></div>'
   +'<div class="n" style="margin:-4px 4px 12px">ابزار رسم از نوار سمت راست چارت در دسترسه. رسم‌ها با بستن صفحه ذخیره نمی‌شن.</div>'
-  +'<div class="c"><div class="t">اردرهای فعال</div><div id="sigs" class="n">در حال بارگذاری...</div><div class="n" id="lv" style="margin-top:8px"></div></div>'
+  +'<div class="c"><div class="t">سیگنال‌های فعال</div><div id="sigs" class="n">در حال بارگذاری...</div><div class="n" id="lv" style="margin-top:8px"></div></div>'
   +'<div class="c"><h2>آمار سیگنال‌ها</h2><div id="stats"></div><div class="n" id="last" style="margin-top:8px"></div>'
   +'<div style="margin-top:10px" id="wk-'+key+'"></div><div class="n" id="up" style="margin-top:4px"></div></div>';
   bigChart("chart",I.tv);
   if(key==="gold")goldPrice(); else quote("q-"+key,I.tv);
   function load(){
-    getJSON(I.sig).then(function(d){
-      lastBot=d; showSignals(d);
-      el("closed").style.display=d.market_open===false?"block":"none";
-      el("up").textContent="آخرین کندل پردازش‌شده‌ی ربات: "+(d.last_candle_utc?fa(d.last_candle_utc):"-");
-    }).catch(function(){
-      el("sigs").innerHTML="سیگنال‌دهی این بخش به‌زودی فعال می‌شود.";
-      el("up").textContent="";
+    Promise.all([I.sig?getJSON(I.sig).catch(function(){return null}):Promise.resolve(null),
+                 I.asig?getJSON(I.asig).catch(function(){return null}):Promise.resolve(null)]).then(function(x){
+      var d=x[0], a=x[1];
+      if(!d&&!a){el("sigs").innerHTML="سیگنال‌دهی این بخش به‌زودی فعال می‌شود.";el("up").textContent="";return}
+      if(d)lastBot=d;
+      showSignals({signals:((d&&d.signals)||[]).concat((a&&a.signals)||[]),levels:(d&&d.levels)||{}});
+      var src=d||a;
+      el("closed").style.display=src.market_open===false?"block":"none";
+      el("up").textContent="آخرین کندل پردازش‌شده‌ی ربات: "+(src.last_candle_utc?fa(src.last_candle_utc):"-");
     });
     getAll(I).then(function(x){
       var rows=x.liq.concat(x.a);
-      el("stats").innerHTML=statGrid(summary(x.liq))+(x.a.length?'<div class="n" style="margin-top:6px">'+aLine(x.a)+'</div>':"");
+      el("stats").innerHTML=statsHTML(x);
       var last=lastOf(rows);
       el("last").textContent=last?("آخرین سیگنال: "+lastLabel(last)+" — "+fa(last.created_utc)):"هنوز سیگنالی منتشر نشده است.";
       el("wk-"+key).innerHTML=rows.length?('<div class="wk">'+weeklySVG(rows)+'</div>'+LEGEND):"";
