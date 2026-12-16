@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-16T14:30:50.772018+00:00",
+ "generated_at": "2026-12-16T14:35:54.706577+00:00",
  "market_open": true,
  "reason": null,
- "last_candle_utc": "2026-12-16T14:25:00+00:00",
- "price": 47655.56,
+ "last_candle_utc": "2026-12-16T14:30:00+00:00",
+ "price": 47618.91,
  "signals": [
   {
    "id": 2,
@@ -16,7 +16,7 @@
    ],
    "level": 47713.56,
    "status": "ACTIVE",
-   "tp_hit": 0,
+   "tp_hit": 1,
    "created": "2026-12-16T14:05:00+00:00",
    "entry_time": "2026-12-16T14:00:00+00:00",
    "kind": "market"
