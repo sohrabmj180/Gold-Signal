@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "last_processed": "2026-12-16T03:15:00+00:00",
+ "next_id": 1,
+ "signals": {},
+ "used": [],
+ "day": {
+  "date": "",
+  "n": 0
+ },
+ "outbox": [],
+ "out_id": 1,
+ "last_sig": {
+  "BUY": null,
+  "SELL": null
+ },
+ "last_sl": {
+  "BUY": null,
+  "SELL": null
+ }
+}
