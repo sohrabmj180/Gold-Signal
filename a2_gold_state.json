@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-17T19:10:00+00:00",
+ "last_processed": "2026-12-17T19:15:00+00:00",
  "next_id": 2,
  "signals": {
   "1": {
@@ -20,7 +20,7 @@
    "entry_time": "2026-12-17T18:45:00+00:00",
    "close_time": null,
    "msg_id": 347,
-   "age": 5,
+   "age": 6,
    "kind": "market",
    "setup": "A"
   }
