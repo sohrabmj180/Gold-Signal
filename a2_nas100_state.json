@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-18T11:50:00+00:00",
+ "last_processed": "2026-12-18T11:55:00+00:00",
  "next_id": 3,
  "signals": {
   "2": {
@@ -16,11 +16,11 @@
    ],
    "created": "2026-12-18T07:55:00+00:00",
    "status": "ACTIVE",
-   "tp_hit": 0,
+   "tp_hit": 1,
    "entry_time": "2026-12-18T07:50:00+00:00",
    "close_time": null,
    "msg_id": 360,
-   "age": 48,
+   "age": 49,
    "kind": "market",
    "setup": "A"
   }
@@ -31,7 +31,7 @@
   "n": 0
  },
  "outbox": [],
- "out_id": 5,
+ "out_id": 6,
  "last_sig": {
   "BUY": "2026-12-18T07:55:00+00:00",
   "SELL": null
