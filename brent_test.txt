@@ -1,0 +1,28 @@
+=== Brent / timeframe test on iTick (read only) ===
+time now: 2026-12-19 22:23 UTC
+
+--- step 1: where is Brent? (kType=2 = 5-minute) ---
+forex/kline region=GB code=UKOIL kType=2: OK 40 bars, typical spacing 5.0 min, newest 2026-12-18 21:55 UTC (age 1469 min), close 91.206
+forex/kline region=GB code=BRENT kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+forex/kline region=GB code=XBRUSD kType=2: OK 40 bars, typical spacing 5.0 min, newest 2026-12-18 21:55 UTC (age 1469 min), close 88.658
+forex/kline region=GB code=BCOUSD kType=2: OK 40 bars, typical spacing 5.0 min, newest 2026-12-18 21:55 UTC (age 1469 min), close 91.263
+indices/kline region=GB code=UKOIL kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+indices/kline region=GB code=BRENT kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+indices/kline region=GB code=XBRUSD kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+indices/kline region=GB code=BCOUSD kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+future/kline region=GB code=UKOIL kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+future/kline region=GB code=BRENT kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+future/kline region=GB code=XBRUSD kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+future/kline region=GB code=BCOUSD kType=2: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+
+--- step 2: kType 1..10 on forex / UKOIL (spacing = timeframe) ---
+forex/kline region=GB code=UKOIL kType=1: OK 40 bars, typical spacing 1.0 min, newest 2026-12-18 21:59 UTC (age 1467 min), close 91.206
+forex/kline region=GB code=UKOIL kType=2: OK 40 bars, typical spacing 5.0 min, newest 2026-12-18 21:55 UTC (age 1471 min), close 91.206
+forex/kline region=GB code=UKOIL kType=3: OK 40 bars, typical spacing 15.0 min, newest 2026-12-18 21:45 UTC (age 1482 min), close 91.206
+forex/kline region=GB code=UKOIL kType=4: OK 40 bars, typical spacing 30.0 min, newest 2026-12-18 21:30 UTC (age 1497 min), close 91.206
+forex/kline region=GB code=UKOIL kType=5: OK 40 bars, typical spacing 60.0 min, newest 2026-12-18 21:00 UTC (age 1527 min), close 91.206
+forex/kline region=GB code=UKOIL kType=6: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+forex/kline region=GB code=UKOIL kType=7: HTTP 200  answer: {"code": 0, "msg": null, "data": []}
+forex/kline region=GB code=UKOIL kType=8: OK 40 bars, typical spacing 1440.0 min, newest 2026-12-18 05:00 UTC (age 2488 min), close 91.206
+forex/kline region=GB code=UKOIL kType=9: OK 24 bars, typical spacing 10080.0 min, newest 2026-12-14 05:00 UTC (age 8248 min), close 91.206
+forex/kline region=GB code=UKOIL kType=10: OK 6 bars, typical spacing 44640.0 min, newest 2026-12-01 05:00 UTC (age 26968 min), close 91.206
