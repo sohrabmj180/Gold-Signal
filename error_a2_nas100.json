@@ -1,5 +1,5 @@
 {
- "time_utc": "2026-12-20T10:15:42.136976+00:00",
+ "time_utc": "2026-12-20T10:20:57.519108+00:00",
  "error": "RuntimeError('iTick returned no candles')",
  "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 213, in main\n    run_one(key, **kw)\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 193, in run_one\n    prep = S.prepare(fetch(), now)\n                     ^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 190, in <lambda>\n    fetch = (lambda: fetch_index(*p[\"index\"])) if p[\"index\"] else liq.fetch_m5\n                     ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 36, in fetch_index\n    return liqx.fetch_itick(code, region, a2(\"A2_M5_LIMIT\"))        # 5-minute candles, used as they are\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 50, in fetch_itick\n    raise RuntimeError(\"iTick returned no candles\")\nRuntimeError: iTick returned no candles\n"
 }
