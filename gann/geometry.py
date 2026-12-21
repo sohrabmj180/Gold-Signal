@@ -70,13 +70,24 @@ class DualFan:
                 out.append(Level(p, t, [name], [(up, down)]))
         return out
 
+    def lines(self):
+        """ALL angular lines of BOTH fans (fan 1 = 'up', from the low; fan 2 = 'down', from the high; every coefficient).
+        They are tracked exactly like the horizontal levels: no line has priority over another or over a level."""
+        return [(fan, lab) for fan in ("up", "down") for lab in self.coefs]
+
+    def line_band(self, fan, label, t_open, step):
+        """Price range of a line during one candle [t_open, t_open + step]. The line is straight, so its two ends are enough."""
+        a = self.line_price(fan, label, t_open)
+        b = self.line_price(fan, label, pd.Timestamp(t_open) + step)
+        return (min(a, b), max(a, b))
+
     def sorted_levels(self):
         return sorted(self.levels, key=lambda lv: lv.price)
 
     def to_dict(self):
         return {"low": {"price": self.L, "time": self.t_low.isoformat()}, "high": {"price": self.H, "time": self.t_high.isoformat()},
                 "T0": self.T0.isoformat(), "T1": self.T1.isoformat(), "slope_per_second": self.s,
-                "levels": [lv.to_dict() for lv in self.sorted_levels()]}
+                "levels": [lv.to_dict() for lv in self.sorted_levels()], "lines": [list(x) for x in self.lines()]}
 
 def compare_levels(levels, observed, tol=6.0):
     """Report-only comparison with prices read from a chart. Nothing is adjusted, rounded or merged."""
