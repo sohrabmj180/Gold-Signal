@@ -4,7 +4,8 @@ backtests and must not be treated as a final rule.  MODE "live" refuses to run u
 import copy, json, os
 
 DEFAULTS = {
-    "ENABLED": False,                    # master switch; nothing in the workflow calls this module yet
+    "ENABLED": False,                    # master switch of the Gann module (the shadow run does nothing while it is False)
+    "SYMBOL": "BRENT",                   # instrument processed by the shadow run (data.SYMBOLS)
     "MODE": "shadow",                    # "shadow" = log only, never sends anything; "live" needs APPROVED to be all True
     "APPROVED": {"sl_buffer": False, "max_risk": False, "displacement": False, "anchor_selection": False,
                  "h4_alignment": False},
@@ -23,7 +24,7 @@ DEFAULTS = {
     "MIN_RANGE_ATR": 5.0,                # EXPERIMENTAL: minimum size of the range in 1H ATR units ("big wave")
     "ATR_N": 14,
     "STRICT_INSIDE": True,               # EXPERIMENTAL: no 1H close outside [low, high] since the older anchor
-    "H4_OFFSET_HOURS": 0,                # EXPERIMENTAL: 4H candles start at 00:00, 04:00 ... UTC (broker alignment unknown)
+    "H4_OFFSET_HOURS": 2,                # read from the owner's Brent 4H chart: candles open 22:00, 02:00, 06:00 ... UTC (needs his confirmation)
     "BREAK_CLOSES": 2,                   # two consecutive 4H closes outside the anchor = break (confirmed)
 }
 
