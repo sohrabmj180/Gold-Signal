@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-23T02:45:00+00:00",
+ "last_processed": "2026-12-23T02:50:00+00:00",
  "next_id": 43,
  "signals": {
   "41": {
@@ -18,11 +18,11 @@
    ],
    "created": "2026-12-23T01:35:00+00:00",
    "status": "ACTIVE",
-   "tp_hit": 0,
+   "tp_hit": 1,
    "entry_time": "2026-12-23T02:35:00+00:00",
    "close_time": null,
    "msg_id": 405,
-   "age": 15
+   "age": 16
   },
   "42": {
    "id": 42,
@@ -43,7 +43,7 @@
    "entry_time": null,
    "close_time": null,
    "msg_id": 406,
-   "age": 7
+   "age": 8
   }
  },
  "used": [
@@ -95,5 +95,5 @@
   "n": 2
  },
  "outbox": [],
- "out_id": 126
+ "out_id": 127
 }
