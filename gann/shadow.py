@@ -5,12 +5,28 @@ Files: gann_state.json, gann_events.csv, gann_status.json (+ error_gann.json whe
 import csv, io, json, os, sys, traceback
 import datetime as dt
 import pandas as pd
-from . import config as K, anchors as A, touch as T, data as D
+from . import config as K, anchors as A, touch as T, data as D, setups as SU
 
 STATE, EVENTS, STATUS, ERROR = "gann_state.json", "gann_events.csv", "gann_status.json", "error_gann.json"
+SETUPS, SIGNALS = "gann_setups.csv", "gann_signals.csv"
 COLS = ["time_utc", "symbol", "target", "name", "kind", "fan", "label", "event", "direction", "line_price",
         "confluence_count", "confluence", "open", "high", "low", "close"]
+SETUP_COLS = ["time_utc", "symbol", "setup", "type", "target", "side", "from_state", "to_state", "reason"]
+SIGNAL_COLS = ["time_utc", "candle_time", "symbol", "type", "side", "target", "name", "reference_price", "sl", "risk", "tp1", "tp2", "tp3", "tp4",
+               "score", "zone", "factors", "reasons", "mode"]
 STEP5 = pd.Timedelta(minutes=5)
+
+def _append(path, cols, rows):
+    if not rows:
+        return
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
+    if not os.path.exists(path):
+        w.writeheader()
+    for r in rows:
+        w.writerow(r)
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        f.write(buf.getvalue())
 
 def _read(path, default):
     try:
@@ -49,7 +65,7 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
     h1, m5 = fetch(symbol, "1H", 800), fetch(symbol, "5M", 1500)
     st = _read(j(STATE), {"anchors": A.new_state(), "last_scanned": None, "seen": []})
     st["anchors"] = A.update_state(st["anchors"], h1, now)                    # 4H break -> NO_TRADE at once, old levels dropped
-    anc, new_events, nearest, fan_info = st["anchors"], [], [], None
+    anc, new_events, nearest, fan_info, log_rows, signals, active = st["anchors"], [], [], None, [], [], []
     done = m5[m5.index + STEP5 <= now]
     last_close_t = done.index[-1] + STEP5 if len(done) else None
     if anc["status"] == "VALID":
@@ -66,20 +82,38 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
         nearest = sorted(({"target": t.id, "name": t.name, "price": t.price_at(fan, now), "distance": t.price_at(fan, now) - price}
                           for t in targets), key=lambda x: abs(x["distance"]))[:6]
         fan_info = fan.to_dict()
+        tmap = {t.id: t for t in targets}                                       # the setup engine follows ALL targets: levels and lines
+        price_fn = lambda tid, t: tmap[tid].price_at(fan, t)
+        if st.get("engine_anchor") != anc["created_at"]:                         # new anchors -> nothing from the old ones survives
+            st["engine"] = None
+        eng = SU.Engine.from_dict(price_fn, st["engine"]) if st.get("engine") else SU.Engine(price_fn)
+        a5, by_t = A.atr(done, SU._p("ATR_N_5M")).shift(1), {}
+        for e in new_events:
+            by_t.setdefault(e["time"], []).append(e)
+        for pos in range(len(done)):
+            if done.index[pos] < since:
+                continue
+            o = eng.step(done, a5, pos, by_t.get(done.index[pos].isoformat(), []))
+            log_rows += o["log"]; signals += o["signals"]
+        st["engine"], st["engine_anchor"] = eng.to_dict(), anc["created_at"]
+        active = [{"id": x["id"], "type": x["type"], "side": x["side"], "target": x["target"], "state": x["state"]} for x in eng.active]
+    else:
+        st["engine"], st["engine_anchor"] = None, None                          # NO_TRADE: every tracked setup of the old anchors is dropped
     if len(done):
         st["last_scanned"] = done.index[-1].isoformat()
-    if new_events:                                                             # append to the CSV log
-        path, buf = j(EVENTS), io.StringIO()
-        w = csv.DictWriter(buf, fieldnames=COLS, lineterminator="\n")
-        if not os.path.exists(path):
-            w.writeheader()
-        for e in new_events:
-            w.writerow(_row(symbol, e))
-        with open(path, "a", encoding="utf-8", newline="") as f:
-            f.write(buf.getvalue())
+    _append(j(EVENTS), COLS, [_row(symbol, e) for e in new_events])
+    _append(j(SETUPS), SETUP_COLS, [{"time_utc": x["time"], "symbol": symbol, "setup": x["setup"], "type": x["type"], "target": x["target"],
+                                     "side": x["side"], "from_state": x["from"], "to_state": x["to"], "reason": x["reason"]} for x in log_rows])
+    _append(j(SIGNALS), SIGNAL_COLS, [{"time_utc": g["time"], "candle_time": g["candle_time"], "symbol": symbol, "type": g["type"], "side": g["side"],
+                                       "target": g["target"], "name": g["name"], "reference_price": g["reference_price"], "sl": g["sl"], "risk": g["risk"],
+                                       "tp1": g["tps"][0], "tp2": g["tps"][1], "tp3": g["tps"][2], "tp4": g["tps"][3], "score": g["score"],
+                                       "zone": json.dumps(g["zone"]), "factors": json.dumps(g["factors"]), "reasons": " | ".join(g["reasons"]),
+                                       "mode": "SHADOW"} for g in signals])
     age = (now - last_close_t).total_seconds() / 60 if last_close_t is not None else None
     status = {"generated_at": now.isoformat(), "mode": "SHADOW", "symbol": symbol, "anchors_status": anc["status"], "reason": anc["reason"],
-              "setup_state": "WAITING_FOR_LEVEL" if anc["status"] == "VALID" else "NO_TRADE", "anchors": anc["anchors"], "fan": fan_info,
+              "setup_state": ("WAITING_FOR_LEVEL" if not active else "; ".join(f"{x['type']} {x['side']} {x['state']}" for x in active)) if anc["status"] == "VALID" else "NO_TRADE",
+              "active_setups": active, "new_signals": [{k: g[k] for k in ("type", "side", "target", "reference_price", "sl", "risk", "tps", "score")} for g in signals],
+              "anchors": anc["anchors"], "fan": fan_info,
               "price": None if not len(done) else float(done["Close"].iloc[-1]), "nearest_targets": nearest,
               "market_open": bool(age is not None and age <= 15), "new_events": [T.log_line(e) for e in new_events]}
     _write(j(STATE), json.dumps(st, ensure_ascii=False, indent=1))
