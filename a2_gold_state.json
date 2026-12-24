@@ -1,18 +1,40 @@
 {
  "version": 1,
- "last_processed": "2026-12-24T17:40:00+00:00",
- "next_id": 6,
- "signals": {},
+ "last_processed": "2026-12-24T17:45:00+00:00",
+ "next_id": 7,
+ "signals": {
+  "6": {
+   "id": 6,
+   "side": "SELL",
+   "level_id": "A2026-12-24T17:50:00+00:00",
+   "level": 3629.9,
+   "order": 3629.9,
+   "sl": 3635.9,
+   "tps": [
+    3617.9,
+    3605.9
+   ],
+   "created": "2026-12-24T17:50:00+00:00",
+   "status": "ACTIVE",
+   "tp_hit": 0,
+   "entry_time": "2026-12-24T17:45:00+00:00",
+   "close_time": null,
+   "msg_id": 434,
+   "age": 0,
+   "kind": "market",
+   "setup": "A"
+  }
+ },
  "used": [],
  "day": {
   "date": "",
   "n": 0
  },
  "outbox": [],
- "out_id": 12,
+ "out_id": 13,
  "last_sig": {
   "BUY": "2026-12-24T07:25:00+00:00",
-  "SELL": "2026-12-21T07:45:00+00:00"
+  "SELL": "2026-12-24T17:50:00+00:00"
  },
  "last_sl": {
   "BUY": "2026-12-24T10:30:00+00:00",
