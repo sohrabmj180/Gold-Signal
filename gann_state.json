@@ -1,0 +1,17 @@
+{
+ "anchors": {
+  "status": "NO_TRADE",
+  "reason": "ANCHORS_ALREADY_BROKEN",
+  "anchors": null,
+  "created_at": null,
+  "history": []
+ },
+ "last_scanned": "2026-12-24T13:25:00+00:00",
+ "seen": [],
+ "engine": null,
+ "engine_anchor": null,
+ "book": {
+  "trades": [],
+  "nid": 1
+ }
+}

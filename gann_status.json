@@ -1,0 +1,18 @@
+{
+ "mode": "SHADOW",
+ "symbol": "BRENT",
+ "anchors_status": "NO_TRADE",
+ "reason": "ANCHORS_ALREADY_BROKEN",
+ "setup_state": "NO_TRADE",
+ "active_setups": [],
+ "open_trades": [],
+ "new_messages": [],
+ "new_signals": [],
+ "anchors": null,
+ "fan": null,
+ "price": 90.213,
+ "nearest_targets": [],
+ "market_open": true,
+ "new_events": [],
+ "generated_at": "2026-12-24T13:31:32.120311+00:00"
+}
