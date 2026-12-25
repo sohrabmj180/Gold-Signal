@@ -1,9 +1,8 @@
 {
- "generated_at": "2026-12-25T11:31:26.605120+00:00",
  "mode": "SHADOW",
  "symbol": "BRENT",
  "anchors_status": "NO_TRADE",
- "reason": "NO_ANCHORS",
+ "reason": "ANCHORS_ALREADY_BROKEN",
  "setup_state": "NO_TRADE",
  "active_setups": [],
  "open_trades": [],
@@ -15,5 +14,5 @@
  "nearest_targets": [],
  "market_open": false,
  "new_events": [],
- "chart_file": "gann_chart.png"
+ "generated_at": "2026-12-25T17:16:30.624764+00:00"
 }
