@@ -1,6 +1,1 @@
-{
-  "ENABLED": true,
-  "SYMBOL": "BRENT",
-  "ANCHOR_MODE": "auto",
-  "MANUAL_ANCHORS": null
-}
+{"ENABLED": true, "SYMBOL": "BRENT", "ANCHOR_MODE": "manual", "MANUAL_ANCHORS": {"high": {"time": "2026-12-10T13:00:00+00:00", "price": 92.34}, "low": {"time": "2026-12-15T17:00:00+00:00", "price": 83.64}}}
