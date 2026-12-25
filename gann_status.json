@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-25T11:13:37.054602+00:00",
+ "generated_at": "2026-12-25T11:31:26.605120+00:00",
  "mode": "SHADOW",
  "symbol": "BRENT",
  "anchors_status": "NO_TRADE",
- "reason": "ANCHORS_ALREADY_BROKEN",
+ "reason": "NO_ANCHORS",
  "setup_state": "NO_TRADE",
  "active_setups": [],
  "open_trades": [],

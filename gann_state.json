@@ -1,7 +1,7 @@
 {
  "anchors": {
   "status": "NO_TRADE",
-  "reason": "ANCHORS_ALREADY_BROKEN",
+  "reason": "NO_ANCHORS",
   "anchors": null,
   "created_at": null,
   "history": []
