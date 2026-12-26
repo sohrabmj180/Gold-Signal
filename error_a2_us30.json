@@ -1,5 +1,5 @@
 {
- "time_utc": "2026-12-26T17:35:39.135026+00:00",
+ "time_utc": "2026-12-26T17:40:40.413032+00:00",
  "error": "RuntimeError('iTick HTTP 521, not JSON')",
  "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 213, in main\n    run_one(key, **kw)\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 193, in run_one\n    prep = S.prepare(fetch(), now)\n                     ^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 190, in <lambda>\n    fetch = (lambda: fetch_index(*p[\"index\"])) if p[\"index\"] else liq.fetch_m5\n                     ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 36, in fetch_index\n    return liqx.fetch_itick(code, region, a2(\"A2_M5_LIMIT\"))        # 5-minute candles, used as they are\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 45, in fetch_itick\n    raise RuntimeError(f\"iTick HTTP {r.status_code}, not JSON\") from None\nRuntimeError: iTick HTTP 521, not JSON\n"
 }
