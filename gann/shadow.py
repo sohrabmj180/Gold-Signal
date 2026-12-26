@@ -1,11 +1,11 @@
 """Gann Dual Fan - SHADOW run.  It only RECORDS (anchor state, levels, every touch / sweep / breakout of the 7 levels and 8 lines).
-It never sends anything to Telegram and never changes the website.   Run:  python -m gann.shadow
+It never sends anything to the public channel and never changes the website.   Run:  python -m gann.shadow
 Needs gann_settings.json with "ENABLED": true (see config.py) and the secret ITICK_KEY2 / ITICK_KEY.
 Files: gann_state.json, gann_events.csv, gann_status.json (+ error_gann.json when something fails)."""
 import csv, io, json, os, sys, traceback
 import datetime as dt
 import pandas as pd
-from . import config as K, anchors as A, touch as T, data as D, setups as SU, trade as TR
+from . import config as K, anchors as A, touch as T, data as D, setups as SU, trade as TR, chart as CH, telegram as TG
 
 STATE, EVENTS, STATUS, ERROR = "gann_state.json", "gann_events.csv", "gann_status.json", "error_gann.json"
 SETUPS, SIGNALS = "gann_setups.csv", "gann_signals.csv"
@@ -18,6 +18,7 @@ SIGNAL_COLS = ["time_utc", "candle_time", "symbol", "type", "side", "target", "n
 TRADE_COLS = ["time_utc", "symbol", "trade", "type", "side", "event", "price", "state", "tp_hit", "result_r", "ambiguous", "note"]
 MSG_COLS = ["time_utc", "symbol", "trade", "kind", "text"]
 STEP5 = pd.Timedelta(minutes=5)
+CHARTS = "gann_charts"
 
 def _append(path, cols, rows):
     if not rows:
@@ -70,7 +71,7 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
     prev_status = st["anchors"]["status"]
     st["anchors"] = A.update_state(st["anchors"], h1, now)
     book = TR.TradeBook.from_dict(st["book"]) if st.get("book") else TR.TradeBook()
-    trade_events, messages = [], []                    # 4H break -> NO_TRADE at once, old levels dropped
+    trade_events, messages, pending = [], [], []        # 4H break -> NO_TRADE at once, old levels dropped
     anc, new_events, nearest, fan_info, log_rows, signals, active, eng = st["anchors"], [], [], None, [], [], [], None
     done = m5[m5.index + STEP5 <= now]
     last_close_t = done.index[-1] + STEP5 if len(done) else None
@@ -109,18 +110,43 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
         for e in evs:
             if e["message"]:
                 tr = next(x for x in book.trades if x["id"] == e["trade"])
-                txt = TR.stop_text(tr) if e["type"] == "STOP_LOSS" else TR.target_text(tr, int(e["type"][2:]))
+                if e["type"] == "STOP_LOSS":
+                    txt = TR.stop_text(tr)
+                else:                                                            # show the state at THIS target even if one candle hit several
+                    k = int(e["type"][2:]); fr = TR._p("TP_FRACTIONS")
+                    txt = TR.target_text(dict(tr, tp_hit=k, realized_r=sum(fr[i] * (i + 1) for i in range(k))), k)
                 messages.append({"time_utc": e["time"], "symbol": symbol, "trade": tr["id"], "kind": e["type"], "text": txt})
+                pending.append((len(messages) - 1, pos))
         if eng is not None:
             o = eng.step(done, a5, pos, by_t.get(ts.isoformat(), []))
             log_rows += o["log"]; signals += o["signals"]
             for g in o["signals"]:
                 tr = book.open_from_signal(g, symbol)
                 if tr:
+                    tr["anchors"] = anc["anchors"]                               # the picture of this trade always uses ITS anchors
                     messages.append({"time_utc": g["time"], "symbol": symbol, "trade": tr["id"], "kind": "SIGNAL", "text": TR.signal_text(tr)})
+                    pending.append((len(messages) - 1, pos))
     if eng is not None:
         st["engine"], st["engine_anchor"] = eng.to_dict(), anc["created_at"]
         active = [{"id": x["id"], "type": x["type"], "side": x["side"], "target": x["target"], "state": x["state"]} for x in eng.active]
+    chart_error = None
+    for mi, pos in pending:                                                     # pictures (+ the private test chat, if any); never stops the run
+        try:
+            m = messages[mi]; tr = next(x for x in book.trades if x["id"] == m["trade"])
+            if not tr.get("anchors"):
+                continue
+            os.makedirs(j(CHARTS), exist_ok=True)
+            png = os.path.join(j(CHARTS), f"t{tr['id']}_{m['kind']}.png")
+            kd = m["kind"]
+            snap = dict(tr, tp_hit={"SIGNAL": 0}.get(kd, int(kd[2:]) if kd.startswith("TP") else tr["tp_hit"]))
+            CH.render(CH.plan(done.iloc[:pos + 1], A.fan_from_anchors({"high": tr["anchors"]["high"], "low": tr["anchors"]["low"]}), snap, kd), done.iloc[:pos + 1], png)
+            mid = TG.send(png, m["text"], None if kd == "SIGNAL" else tr.get("msg_id"))
+            if kd == "SIGNAL" and mid:
+                tr["msg_id"] = mid
+            m["chart"] = png
+        except Exception as ex:
+            chart_error = D.mask(repr(ex))
+    CH.prune(j(CHARTS))
     book.trades = book.trades[-200:]
     st["book"] = book.to_dict()
     if len(done):
@@ -136,12 +162,13 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
     _append(j(TRADES), TRADE_COLS, [{"time_utc": e["time"], "symbol": symbol, "trade": e["trade"], "type": next((x["type"] for x in book.trades if x["id"] == e["trade"]), ""),
                                      "side": next((x["side"] for x in book.trades if x["id"] == e["trade"]), ""), "event": e["type"], "price": e["price"],
                                      "state": e["state"], "tp_hit": e["tp_hit"], "result_r": e["result_r"], "ambiguous": e["ambiguous"], "note": e["note"]} for e in trade_events])
-    _append(j(MESSAGES), MSG_COLS, messages)                                    # what WOULD be sent to the channel (shadow: nothing is sent)
+    _append(j(MESSAGES), MSG_COLS, [{k: v for k, v in m.items() if k in MSG_COLS} for m in messages])   # what WOULD be sent (shadow: not to the channel)
     age = (now - last_close_t).total_seconds() / 60 if last_close_t is not None else None
     status = {"generated_at": now.isoformat(), "mode": "SHADOW", "symbol": symbol, "anchors_status": anc["status"], "reason": anc["reason"],
               "setup_state": ("WAITING_FOR_LEVEL" if not active else "; ".join(f"{x['type']} {x['side']} {x['state']}" for x in active)) if anc["status"] == "VALID" else "NO_TRADE",
               "active_setups": active, "open_trades": [{k: x[k] for k in ("id", "side", "type", "state", "entry", "sl_now", "tp_hit", "tps")} for x in book.open_trades()],
-              "new_messages": [m["kind"] for m in messages], "new_signals": [{k: g[k] for k in ("type", "side", "target", "reference_price", "sl", "risk", "tps", "score")} for g in signals],
+              "new_messages": [m["kind"] for m in messages], "chart_error": chart_error,
+              "new_signals": [{k: g[k] for k in ("type", "side", "target", "reference_price", "sl", "risk", "tps", "score")} for g in signals],
               "anchors": anc["anchors"], "fan": fan_info,
               "price": None if not len(done) else float(done["Close"].iloc[-1]), "nearest_targets": nearest,
               "market_open": bool(age is not None and age <= 15), "new_events": [T.log_line(e) for e in new_events]}
