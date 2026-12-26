@@ -1,6 +1,12 @@
-"""Gann Dual Fan - SHADOW run.  It only RECORDS (anchor state, levels, every touch / sweep / breakout of the 7 levels and 8 lines).
-It never sends anything to the public channel and never changes the website.   Run:  python -m gann.shadow
-Needs gann_settings.json with "ENABLED": true (see config.py) and the secret ITICK_KEY2 / ITICK_KEY.
+"""Gann Dual Fan runner.  Run:  python -m gann.shadow
+  * SHADOW (default): only RECORDS (anchor state, levels, every touch / sweep / breakout of the 7 levels and 8 lines, setups, trades, pictures).
+    Nothing goes to the public channel (at most to a private test chat).
+  * LIVE: only when gann_settings.json has ENABLED true, MODE "live" and EVERY item of APPROVED true (config.live_allowed()).  Then the signal,
+    every target and the stop are sent to the channel with their pictures.  Safety rules of live mode:
+      - trades that already existed when live mode started stay SILENT (no orphan replies to a signal the channel never saw);
+      - a signal older than MAX_SIGNAL_AGE_MIN minutes (a delayed run) is NOT sent and its trade stays silent;
+      - the state is saved BEFORE anything is sent, so a crash can never send the same message twice.
+Needs gann_settings.json and the secrets ITICK_KEY2 / ITICK_KEY (+ TG_TOKEN, TG_CHAT_ID for sending).
 Files: gann_state.json, gann_events.csv, gann_status.json (+ error_gann.json when something fails)."""
 import csv, io, json, os, sys, traceback
 import datetime as dt
@@ -19,6 +25,7 @@ TRADE_COLS = ["time_utc", "symbol", "trade", "type", "side", "event", "price", "
 MSG_COLS = ["time_utc", "symbol", "trade", "kind", "text"]
 STEP5 = pd.Timedelta(minutes=5)
 CHARTS = "gann_charts"
+MAX_SIGNAL_AGE_MIN = 15                                  # live: a signal older than this (a delayed run) is not sent
 
 def _append(path, cols, rows):
     if not rows:
@@ -58,8 +65,8 @@ def _row(symbol, e):
             "low": c["Low"], "close": c["Close"]}
 
 def run(symbol=None, now=None, fetch=None, workdir="."):
-    if K.get("MODE") != "shadow":
-        raise RuntimeError("the shadow run only works in MODE 'shadow'")
+    if K.get("MODE") not in ("shadow", "live"):
+        raise RuntimeError("MODE must be 'shadow' or 'live'")
     if not K.get("ENABLED"):
         return {"status": "DISABLED"}
     symbol = symbol or K.get("SYMBOL")
@@ -71,6 +78,11 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
     prev_status = st["anchors"]["status"]
     st["anchors"] = A.update_state(st["anchors"], h1, now)
     book = TR.TradeBook.from_dict(st["book"]) if st.get("book") else TR.TradeBook()
+    live = K.live_allowed()
+    if live and not st.get("live_since"):                                         # going live: everything recorded before is silent from now on
+        st["live_since"] = now.isoformat()
+        for x in book.trades:
+            x["silent"] = True
     trade_events, messages, pending = [], [], []        # 4H break -> NO_TRADE at once, old levels dropped
     anc, new_events, nearest, fan_info, log_rows, signals, active, eng = st["anchors"], [], [], None, [], [], [], None
     done = m5[m5.index + STEP5 <= now]
@@ -108,8 +120,8 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
         evs = book.on_candle(ts, float(r["Open"]), float(r["High"]), float(r["Low"]), float(r["Close"]))    # open trades are managed even in NO_TRADE
         trade_events += evs
         for e in evs:
-            if e["message"]:
-                tr = next(x for x in book.trades if x["id"] == e["trade"])
+            tr = next((x for x in book.trades if x["id"] == e["trade"]), None)
+            if e["message"] and tr is not None and not tr.get("silent"):
                 if e["type"] == "STOP_LOSS":
                     txt = TR.stop_text(tr)
                 else:                                                            # show the state at THIS target even if one candle hit several
@@ -124,11 +136,19 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
                 tr = book.open_from_signal(g, symbol)
                 if tr:
                     tr["anchors"] = anc["anchors"]                               # the picture of this trade always uses ITS anchors
+                    if live and (now - pd.Timestamp(g["candle_time"])) > pd.Timedelta(minutes=MAX_SIGNAL_AGE_MIN):
+                        tr["silent"] = True                                      # too late to be a useful signal: tracked, never announced
+                        continue
                     messages.append({"time_utc": g["time"], "symbol": symbol, "trade": tr["id"], "kind": "SIGNAL", "text": TR.signal_text(tr)})
                     pending.append((len(messages) - 1, pos))
     if eng is not None:
         st["engine"], st["engine_anchor"] = eng.to_dict(), anc["created_at"]
         active = [{"id": x["id"], "type": x["type"], "side": x["side"], "target": x["target"], "state": x["state"]} for x in eng.active]
+    if len(done):
+        st["last_scanned"] = done.index[-1].isoformat()
+    book.trades = book.trades[-200:]
+    st["book"] = book.to_dict()
+    _write(j(STATE), json.dumps(st, ensure_ascii=False, indent=1))                # SAVE FIRST, then send: a crash can never repeat a message
     chart_error = None
     for mi, pos in pending:                                                     # pictures (+ the private test chat, if any); never stops the run
         try:
@@ -162,17 +182,16 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
     _append(j(TRADES), TRADE_COLS, [{"time_utc": e["time"], "symbol": symbol, "trade": e["trade"], "type": next((x["type"] for x in book.trades if x["id"] == e["trade"]), ""),
                                      "side": next((x["side"] for x in book.trades if x["id"] == e["trade"]), ""), "event": e["type"], "price": e["price"],
                                      "state": e["state"], "tp_hit": e["tp_hit"], "result_r": e["result_r"], "ambiguous": e["ambiguous"], "note": e["note"]} for e in trade_events])
-    _append(j(MESSAGES), MSG_COLS, [{k: v for k, v in m.items() if k in MSG_COLS} for m in messages])   # what WOULD be sent (shadow: not to the channel)
+    _append(j(MESSAGES), MSG_COLS, [{k: v for k, v in m.items() if k in MSG_COLS} for m in messages])                                    # what WOULD be sent to the channel (shadow: nothing is sent)
     age = (now - last_close_t).total_seconds() / 60 if last_close_t is not None else None
-    status = {"generated_at": now.isoformat(), "mode": "SHADOW", "symbol": symbol, "anchors_status": anc["status"], "reason": anc["reason"],
+    status = {"generated_at": now.isoformat(), "mode": "LIVE" if live else "SHADOW", "symbol": symbol, "anchors_status": anc["status"], "reason": anc["reason"],
               "setup_state": ("WAITING_FOR_LEVEL" if not active else "; ".join(f"{x['type']} {x['side']} {x['state']}" for x in active)) if anc["status"] == "VALID" else "NO_TRADE",
               "active_setups": active, "open_trades": [{k: x[k] for k in ("id", "side", "type", "state", "entry", "sl_now", "tp_hit", "tps")} for x in book.open_trades()],
-              "new_messages": [m["kind"] for m in messages], "chart_error": chart_error,
-              "new_signals": [{k: g[k] for k in ("type", "side", "target", "reference_price", "sl", "risk", "tps", "score")} for g in signals],
+              "new_messages": [m["kind"] for m in messages], "chart_error": chart_error, "new_signals": [{k: g[k] for k in ("type", "side", "target", "reference_price", "sl", "risk", "tps", "score")} for g in signals],
               "anchors": anc["anchors"], "fan": fan_info,
               "price": None if not len(done) else float(done["Close"].iloc[-1]), "nearest_targets": nearest,
               "market_open": bool(age is not None and age <= 15), "new_events": [T.log_line(e) for e in new_events]}
-    _write(j(STATE), json.dumps(st, ensure_ascii=False, indent=1))
+    _write(j(STATE), json.dumps(st, ensure_ascii=False, indent=1))                # again, now with the message ids
     _write(j(STATUS), json.dumps({k: v for k, v in status.items() if k != "generated_at"} | {"generated_at": status["generated_at"]}, ensure_ascii=False, indent=1, default=str))
     return status
 
