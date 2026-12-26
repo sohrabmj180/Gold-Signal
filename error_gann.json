@@ -1,5 +1,5 @@
 {
- "time_utc": "2026-12-26T15:22:29.933890+00:00",
+ "time_utc": "2026-12-26T19:30:44.451728+00:00",
  "error": "RuntimeError('iTick returned no candles')",
  "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/gann/shadow.py\", line 201, in main\n    run()\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/gann/shadow.py\", line 76, in run\n    h1, m5 = fetch(symbol, \"1H\", 800), fetch(symbol, \"5M\", 1500)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/gann/data.py\", line 36, in fetch\n    raise RuntimeError(\"iTick returned no candles\")\nRuntimeError: iTick returned no candles\n"
 }
