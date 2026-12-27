@@ -1,17 +1,47 @@
-=== YAHOO FINANCE 5-DAY TEST ===
-Time: 2026-12-27T19:07:47.196496+00:00
+=== YAHOO FINANCE OHLC TEST ===
+Time: 2026-12-27T19:13:57.428384+00:00
 
-Dow Jones: OK
+Dow Jones Index: OK
 Symbol: ^DJI
-Valid candles: 355
+Valid OHLC candles: 355
 Latest candle: 2026-12-24 18:00 UTC
-Latest close: 50539.1484375
+Age in minutes: 4394
+Open: 50532.96875
+High: 50539.48046875
+Low: 50531.0703125
+Close: 50539.1484375
 Enough for 250 candles: True
 
-Nasdaq 100: OK
+Nasdaq 100 Index: OK
 Symbol: ^NDX
-Valid candles: 355
+Valid OHLC candles: 355
 Latest candle: 2026-12-24 18:00 UTC
-Latest close: 28003.51171875
+Age in minutes: 4394
+Open: 28003.51171875
+High: 28003.51171875
+Low: 28003.51171875
+Close: 28003.51171875
+Enough for 250 candles: True
+
+Dow Futures: OK
+Symbol: YM=F
+Valid OHLC candles: 871
+Latest candle: 2026-12-24 18:00 UTC
+Age in minutes: 4394
+Open: 50890.0
+High: 50903.0
+Low: 50871.0
+Close: 50874.0
+Enough for 250 candles: True
+
+Nasdaq Futures: OK
+Symbol: NQ=F
+Valid OHLC candles: 869
+Latest candle: 2026-12-24 18:00 UTC
+Age in minutes: 4394
+Open: 28275.5
+High: 28305.0
+Low: 28265.0
+Close: 28267.25
 Enough for 250 candles: True
 
