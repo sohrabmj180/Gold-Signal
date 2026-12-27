@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-27T22:45:41.577335+00:00",
+ "generated_at": "2026-12-27T22:50:41.936326+00:00",
  "market_open": true,
- "last_candle_utc": "2026-12-27T22:40:00+00:00",
- "price": 3639.68,
+ "last_candle_utc": "2026-12-27T22:45:00+00:00",
+ "price": 3639.76,
  "signals": [],
  "levels": {
-  "high": 3642.14,
+  "high": 3639.88,
   "low": 3629.17
  },
  "pip_usd": 0.1
