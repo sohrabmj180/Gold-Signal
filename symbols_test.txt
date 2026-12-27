@@ -1,20 +1,17 @@
-=== symbol test (read only) ===
-time now: 2026-12-27 12:25 UTC
+=== YAHOO FINANCE 5-DAY TEST ===
+Time: 2026-12-27T19:07:47.196496+00:00
 
---- Twelve Data (5-minute candles, with your key) ---
-TD  DJI: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
-TD  NDX: ERROR 404  This symbol is available starting with the Grow or Venture plan. Consider upgrading now at https://twelvedata.com/pricing
-TD  IXIC: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
-TD  SPX: ERROR 404  This symbol is available starting with the Pro or Venture plan. Consider upgrading now at https://twelvedata.com/pricing
-TD  US30: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
-TD  NAS100: ERROR 404  **symbol** or **figi** parameter is missing or invalid. Please provide a valid symbol according to API documentation: https://twelvedata.com/docs#reference-data
-TD  DJIA: OK  last candle 2026-12-24 17:55:00 UTC  close 21.96000  (NYSE, ETF)
-TD  XAU/USD: OK  last candle 2026-12-27 12:25:00 UTC  close 3639.69256  (?, Precious Metal)
+Dow Jones: OK
+Symbol: ^DJI
+Valid candles: 355
+Latest candle: 2026-12-24 18:00 UTC
+Latest close: 50539.1484375
+Enough for 250 candles: True
 
---- Yahoo Finance (no key; 'age' = how old the newest candle is) ---
-YF  ^DJI (Dow Jones index): OK  last candle 2026-12-24 18:00 UTC  age 3987 min  close 50539.15  (43 candles in 1 day)
-YF  ^NDX (Nasdaq 100 index): OK  last candle 2026-12-24 18:00 UTC  age 3987 min  close 28003.51  (43 candles in 1 day)
-YF  YM=F (Dow futures): failed (KeyError)
-YF  NQ=F (Nasdaq 100 futures): failed (KeyError)
+Nasdaq 100: OK
+Symbol: ^NDX
+Valid candles: 355
+Latest candle: 2026-12-24 18:00 UTC
+Latest close: 28003.51171875
+Enough for 250 candles: True
 
-NOTE: US index markets are closed on weekends and outside US hours; an old 'last candle' then is normal.
