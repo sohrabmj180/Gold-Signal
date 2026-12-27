@@ -1,58 +1,83 @@
-"""
-testsyms.py - READ ONLY. Which index symbols can we get 5-minute candles for?  Sends nothing, changes nothing.
-Run from GitHub Actions (workflow "TestSyms"): uses the secret TD_KEY (it never appears in the output).
-Writes symbols_test.txt.
-"""
-import os, sys, time, datetime as dt
+
 import requests
+import datetime as dt
+import time
 
-KEY = os.getenv("TD_KEY", "")
-TD = ["DJI", "NDX", "IXIC", "SPX", "US30", "NAS100", "DJIA", "XAU/USD"]
-YF = [("^DJI", "Dow Jones index"), ("^NDX", "Nasdaq 100 index"), ("YM=F", "Dow futures"), ("NQ=F", "Nasdaq 100 futures")]
+SYMBOLS = {
+    "^DJI": "Dow Jones",
+    "^NDX": "Nasdaq 100",
+}
 
-def scrub(x):
-    s = str(x)
-    return s.replace(KEY, "***") if KEY else s
+def test_symbol(symbol, name):
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        + requests.utils.quote(symbol)
+    )
 
-def td(sym, get=requests.get):
+    params = {
+        "interval": "5m",
+        "range": "5d"
+    }
+
+    headers = {"User-Agent": "Mozilla/5.0"}
+
     try:
-        j = get("https://api.twelvedata.com/time_series", params={"symbol": sym, "interval": "5min", "outputsize": 3,
-                                                                     "timezone": "UTC", "apikey": KEY}, timeout=20).json()
-    except Exception as e:
-        return f"TD  {sym}: request failed ({type(e).__name__})"
-    if isinstance(j, dict) and j.get("status") == "ok" and j.get("values"):
-        v, m = j["values"][0], j.get("meta", {})
-        return f"TD  {sym}: OK  last candle {v['datetime']} UTC  close {v['close']}  ({m.get('exchange', '?')}, {m.get('type', '?')})"
-    return f"TD  {sym}: ERROR {j.get('code')}  {scrub(j.get('message', ''))[:170]}"
+        response = requests.get(
+            url, params=params, headers=headers, timeout=25
+        )
+        response.raise_for_status()
+        data = response.json()["chart"]["result"][0]
 
-def yahoo(sym, label, get=requests.get, now=None):
-    now = time.time() if now is None else now
-    try:
-        j = get("https://query1.finance.yahoo.com/v8/finance/chart/" + requests.utils.quote(sym),
-                params={"interval": "5m", "range": "1d"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=20).json()
-        res = j["chart"]["result"][0]
-        ts, q = res["timestamp"], res["indicators"]["quote"][0]
-        i = max(k for k in range(len(ts)) if q["close"][k] is not None)
-        when = dt.datetime.fromtimestamp(ts[i], dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
-        return f"YF  {sym} ({label}): OK  last candle {when} UTC  age {(now - ts[i]) / 60:.0f} min  close {q['close'][i]:.2f}  ({len(ts)} candles in 1 day)"
-    except Exception as e:
-        return f"YF  {sym} ({label}): failed ({type(e).__name__})"
+        timestamps = data.get("timestamp", [])
+        quote = data["indicators"]["quote"][0]
+        closes = quote.get("close", [])
+
+        valid = [
+            (ts, close)
+            for ts, close in zip(timestamps, closes)
+            if close is not None
+        ]
+
+        if not valid:
+            return f"{name}: NO DATA"
+
+        last_ts, last_close = valid[-1]
+        last_time = dt.datetime.fromtimestamp(
+            last_ts, dt.timezone.utc
+        ).strftime("%Y-%m-%d %H:%M UTC")
+
+        return (
+            f"{name}: OK\n"
+            f"Symbol: {symbol}\n"
+            f"Valid candles: {len(valid)}\n"
+            f"Latest candle: {last_time}\n"
+            f"Latest close: {last_close}\n"
+            f"Enough for 250 candles: {len(valid) >= 250}"
+        )
+
+    except Exception as error:
+        return f"{name}: ERROR ({type(error).__name__})"
+
 
 def main():
-    if not KEY:
-        print("TD_KEY is not set"); return 1
-    lines = ["=== symbol test (read only) ===", "time now: " + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-             "", "--- Twelve Data (5-minute candles, with your key) ---"]
-    for s in TD:
-        lines.append(td(s)); time.sleep(8)                     # free plan: 8 requests per minute
-    lines += ["", "--- Yahoo Finance (no key; 'age' = how old the newest candle is) ---"]
-    for s, label in YF:
-        lines.append(yahoo(s, label)); time.sleep(1)
-    lines += ["", "NOTE: US index markets are closed on weekends and outside US hours; an old 'last candle' then is normal."]
-    text = "\n".join(lines)
-    print(text)
-    open("symbols_test.txt", "w", encoding="utf-8").write(text + "\n")
-    return 0
+    results = [
+        "=== YAHOO FINANCE 5-DAY TEST ===",
+        "Time: " + dt.datetime.now(dt.timezone.utc).isoformat(),
+        ""
+    ]
+
+    for symbol, name in SYMBOLS.items():
+        results.append(test_symbol(symbol, name))
+        results.append("")
+        time.sleep(2)
+
+    output = "\n".join(results)
+
+    print(output)
+
+    with open("symbols_test.txt", "w", encoding="utf-8") as file:
+        file.write(output + "\n")
+
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
