@@ -1,5 +1,5 @@
 {
- "time_utc": "2026-12-30T10:03:27.896016+00:00",
+ "time_utc": "2026-12-30T17:37:34.668362+00:00",
  "error": "RuntimeError(\"iTick error HTTP 401: {'message': 'Invalid API key in request'}\")",
  "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/gann/shadow.py\", line 201, in main\n    run()\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/gann/shadow.py\", line 76, in run\n    h1, m5 = fetch(symbol, \"1H\", 800), fetch(symbol, \"5M\", 1500)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/gann/data.py\", line 33, in fetch\n    raise RuntimeError(mask(f\"iTick error HTTP {r.status_code}: {str(j)[:200]}\"))\nRuntimeError: iTick error HTTP 401: {'message': 'Invalid API key in request'}\n"
 }
