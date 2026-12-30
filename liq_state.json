@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_processed": "2026-12-30T12:20:00+00:00",
+ "last_processed": "2026-12-30T12:25:00+00:00",
  "next_id": 63,
  "signals": {
   "62": {
@@ -17,12 +17,12 @@
     3551.04
    ],
    "created": "2026-12-30T11:00:00+00:00",
-   "status": "PENDING",
+   "status": "ACTIVE",
    "tp_hit": 0,
-   "entry_time": null,
+   "entry_time": "2026-12-30T12:25:00+00:00",
    "close_time": null,
    "msg_id": 483,
-   "age": 17
+   "age": 18
   }
  },
  "used": [
@@ -94,5 +94,5 @@
   "n": 3
  },
  "outbox": [],
- "out_id": 187
+ "out_id": 188
 }
