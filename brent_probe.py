@@ -51,3 +51,12 @@ try:
     print(f"ALGOSPECIAL QUALITY: HTTP {q.status_code} {q.text[:1200]}")
 except Exception as e:
     print(f"ALGOSPECIAL QUALITY: EXC {type(e).__name__} {str(e)[:150]}")
+
+# Probe Biquote live Brent CFD endpoint and candle intervals.
+for base in ["https://biquote.io", "https://api.biquote.io"]:
+    for path in ["/api/UKOIL", "/api/UKOIL/ohlc?interval=5m", "/api/UKOIL/ohlc?interval=1h"]:
+        try:
+            r = requests.get(base + path, headers=HEADERS, timeout=20)
+            print(f"BIQUOTE {base}{path}: HTTP {r.status_code} body={r.text[:1200]}")
+        except Exception as e:
+            print(f"BIQUOTE {base}{path}: EXC {type(e).__name__} {str(e)[:120]}")
