@@ -1,6 +1,10 @@
 name: Strategy comparison (read only)
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'tools/compare_strategies.py'
+      - '.github/workflows/compare-strategies.yml'
 permissions:
   contents: write
 concurrency:
