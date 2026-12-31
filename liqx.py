@@ -283,10 +283,20 @@ def run_one(
             )
         )
 
+        # Brent uses a third-party OTC CFD feed. Keep calculations and site data
+        # running, but suppress Telegram publication until its price basis is
+        # compared with the owner's Trendo quote.
+        delivery = tg_fn
+        if key == "brent" and tg_fn is None:
+            def delivery(method, data=None, files=None):
+                msg = (data or {}).get("text") or (data or {}).get("caption") or ""
+                print(f"BRENT SHADOW (not sent to Telegram): {str(msg)[:240]}")
+                return {"message_id": -1}
+
         return liq.run(
             now=now,
             fetch=fx,
-            tg_fn=tg_fn,
+            tg_fn=delivery,
             workdir=workdir,
         )
 
