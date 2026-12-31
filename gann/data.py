@@ -1,20 +1,6 @@
-"""Gann data layer (iTick; independent of liq.py / a2.py).  Brent CFD = 'UKOIL' (forex product, region GB).
-kType 2 = 5-minute candles, kType 5 = 1-hour candles (both verified by the spacing of the candles).  4H candles are built from 1H (anchors.h4_from_h1).
-Candle time = candle OPEN time, UTC.  Secret: ITICK_KEY2 (falls back to ITICK_KEY).  The key never appears in an error message."""
-import os
+"""Gann data layer. Yahoo Finance Brent futures (BZ=F) only; iTick is disabled.\n4H candles are built from 1H (anchors.h4_from_h1). Candle time is UTC."""
 import pandas as pd
 import requests
-
-HOST = "https://api-free.itick.org"
-KTYPE = {"5M": 2, "1H": 5}
-SYMBOLS = {"BRENT": {"product": "forex", "region": "GB", "code": "UKOIL"}}
-
-def _key():
-    return os.getenv("ITICK_KEY2") or os.getenv("ITICK_KEY") or ""
-
-def mask(text):
-    k = _key()
-    return str(text).replace(k, "***") if k else str(text)
 
 def _yahoo_fetch(symbol, tf, limit, get=requests.get):
     """Public Yahoo chart fallback; BZ=F is the Brent futures benchmark."""
@@ -63,40 +49,9 @@ def _yahoo_fetch(symbol, tf, limit, get=requests.get):
     return df
 
 def fetch(symbol, tf, limit, get=requests.get):
-    s, key = SYMBOLS[symbol], _key()
-    if key:
-        try:
-            r = get(f"{HOST}/{s['product']}/kline",
-                    params={"region": s["region"], "code": s["code"],
-                            "kType": KTYPE[tf], "limit": limit},
-                    headers={"accept": "application/json", "token": key}, timeout=30)
-            try:
-                j = r.json()
-            except ValueError:
-                raise RuntimeError(f"iTick HTTP {r.status_code}, not JSON") from None
-            if r.status_code == 200 and isinstance(j, dict) and j.get("code") == 0 and j.get("data"):
-                data = j["data"]
-                if isinstance(data, dict):
-                    data = data.get("list") or data.get("data") or data.get("items") or []
-                df = pd.DataFrame(data)
-                for c in ("t", "o", "h", "l", "c"):
-                    if c not in df.columns:
-                        raise RuntimeError("iTick answer has no column " + c)
-                t = pd.to_numeric(df["t"], errors="coerce")
-                df.index = pd.to_datetime(t.where(t > 1e11, t * 1000), unit="ms", utc=True)
-                df = df.rename(columns={"o": "Open", "h": "High", "l": "Low", "c": "Close"})[["Open", "High", "Low", "Close"]]
-                df = df.apply(pd.to_numeric, errors="coerce").dropna()
-                df = df[~df.index.duplicated(keep="last")].sort_index()
-                df.attrs["source"] = "iTick"
-                if len(df) >= min(100, int(limit)):
-                    print(f"{symbol} {tf}: iTick | {len(df)} candles | {df.index[-1]}")
-                    return df.tail(int(limit)).astype(float)
-                raise RuntimeError(f"iTick returned only {len(df)} candles")
-            raise RuntimeError(f"iTick HTTP {r.status_code}: {str(j)[:180]}")
-        except Exception as e:
-            print(f"{symbol} {tf}: iTick unavailable ({type(e).__name__}); trying Yahoo BZ=F")
-    else:
-        print(f"{symbol} {tf}: iTick key missing; trying Yahoo BZ=F")
+    """Yahoo Finance only. No iTick API calls or credentials are used."""
+    if str(symbol).upper() != "BRENT":
+        raise RuntimeError("Unsupported instrument: " + str(symbol))
     df = _yahoo_fetch(symbol, tf, limit, get=get)
-    print(f"{symbol} {tf}: Yahoo Finance BZ=F fallback | {len(df)} candles | {df.index[-1]}")
+    print(f"{symbol} {tf}: Yahoo Finance BZ=F | {len(df)} candles | {df.index[-1]}")
     return df
