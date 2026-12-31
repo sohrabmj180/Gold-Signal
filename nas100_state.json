@@ -17,12 +17,13 @@
     27451.2
    ],
    "created": "2026-12-31T06:00:00+00:00",
-   "status": "PENDING",
+   "status": "CANCELLED",
    "tp_hit": 0,
    "entry_time": null,
-   "close_time": null,
+   "close_time": "2026-12-31T06:10:00+00:00",
    "msg_id": 495,
-   "age": 3
+   "age": 3,
+   "cancel_reason": "NAS100 LIQ disabled; A2 only"
   }
  },
  "used": [
