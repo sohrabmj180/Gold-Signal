@@ -1,11 +1,12 @@
 var ZM=(function(){
 var TG="https://t.me/Zmaxglobal";
-var NAV=[["home","index.html","🏠","صفحه اصلی"],["gold","gold.html","🥇","سیگنال طلا"],["us30","us30.html","🏛️","سیگنال داوجونز"],["nas100","nas100.html","💻","سیگنال نزدک"],["brent","brent.html","🛢️","سیگنال نفت برنت"]];
+var NAV=[["home","index.html","🏠","صفحه اصلی"],["gold","gold.html","🥇","سیگنال طلا"],["us30","us30.html","🏛️","سیگنال داوجونز"],["nas100","nas100.html","💻","سیگنال نزدک"],["brent","brent.html","🛢️","سیگنال نفت برنت"],["btcusd","btcusd.html","₿","سیگنال بیت‌کوین"]];
 var INST={
  gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"",log:"",asig:"a2_gold_signal.json",alog:"a2_gold_log.csv"},
  us30:{name:"داوجونز",en:"US30",tv:"TVC:DJI",sig:"",log:"",asig:"a2_us30_signal.json",alog:"a2_us30_log.csv"},
  nas100:{name:"نزدک",en:"NAS100",tv:"NASDAQ:NDX",sig:"",log:"",asig:"a2_nas100_signal.json",alog:"a2_nas100_log.csv"},
- brent:{name:"نفت برنت",en:"BRENT",tv:"OANDA:BCOUSD",sig:"",log:"",asig:"a2_brent_signal.json",alog:"a2_brent_log.csv"}
+ brent:{name:"نفت برنت",en:"BRENT",tv:"OANDA:BCOUSD",sig:"",log:"",asig:"a2_brent_signal.json",alog:"a2_brent_log.csv"},
+ btcusd:{name:"بیت‌کوین",en:"BTC/USD",tv:"OANDA:BTCUSD",sig:"",log:"",asig:"a2_btcusd_signal.json",alog:"a2_btcusd_log.csv"}
 };
 var PLANE='<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M9.78,18.65L10.06,14.42L17.74,7.5C18.08,7.19 17.67,7.04 17.22,7.31L7.74,13.3L3.64,12C2.76,11.75 2.75,11.14 3.84,10.7L19.81,4.54C20.54,4.21 21.24,4.72 20.96,5.84L18.24,18.65C18.05,19.56 17.5,19.78 16.74,19.36L12.6,16.3L10.61,18.23C10.38,18.46 10.19,18.65 9.78,18.65Z"/></svg>';
 var lastBot=null;
@@ -124,17 +125,17 @@ function home(){
   el("app").innerHTML=
    '<div class="c"><h2>درباره‌ی زیمکس گلوبال</h2>'
   +'<p class="p">زیمکس گلوبال یک کانال تحلیل و سیگنال‌دهی در بازار فارکس و شاخص‌های جهانی است. فارکس (Forex) بزرگ‌ترین بازار مالی دنیاست؛ ارزها، فلزات گران‌بها مثل طلا و شاخص‌های سهام آمریکا در روزهای کاری تقریباً شبانه‌روز معامله می‌شوند و قیمت آن‌ها هر لحظه تغییر می‌کند.</p>'
-  +'<p class="p">در کانال ما در چهار بخش سیگنال ارائه می‌شود: <b>طلا (XAU/USD)</b>، <b>شاخص داوجونز (US30)</b>، <b>شاخص نزدک (NAS100)</b> و <b>نفت برنت (BRENT)</b>.</p>'
+  +'<p class="p">در کانال ما در پنج بخش سیگنال ارائه می‌شود: <b>طلا (XAU/USD)</b>، <b>شاخص داوجونز (US30)</b>، <b>شاخص نزدک (NAS100)</b>، <b>نفت برنت (BRENT)</b> و <b>بیت‌کوین (BTC/USD)</b>.</p>'
   +'<p class="p"><b>الگوی A (پولبک):</b> در طلا، داوجونز، نزدک و برنت، سیگنال ورود لحظه‌ای بر پایه‌ی پولبک قیمت به میانگین متحرک در تایم‌فریم ۵ دقیقه منتشر می‌شود. همراه هر سیگنال اعلام می‌شود که ورود فعال است. حد ضرر ۶۰ پیپ و دو هدف ۱۲۰ و ۲۴۰ پیپ دارد و رسیدن قیمت به هدف در کانال اطلاع داده می‌شود.</p>'
 
   +'<p class="p">مدیر کانال: <b>علیرضا نیازی</b></p>'
   +'</div>'
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">قیمت لحظه‌ای</h2>'
-  +['gold','us30','nas100','brent'].map(function(k){return '<div class="n" style="margin:6px 4px 2px">'+INST[k].name+' ('+INST[k].en+')</div><div class="c quote" id="q-'+k+'"></div>'}).join("")
+  +['gold','us30','nas100','brent','btcusd'].map(function(k){return '<div class="n" style="margin:6px 4px 2px">'+INST[k].name+' ('+INST[k].en+')</div><div class="c quote" id="q-'+k+'"></div>'}).join("")
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">آمار هفتگی سیگنال‌ها</h2>'
   +['gold','us30','nas100','brent'].map(function(k){return '<div class="c"><h2>'+INST[k].name+'</h2><div id="wk-'+k+'"><div class="n">در حال بارگذاری...</div></div><div id="sm-'+k+'" style="margin-top:8px"></div></div>'}).join("")
   +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و آمار فقط از سیگنال‌های واقعی الگوی A محاسبه می‌شود.</div>';
-  ['gold','us30','nas100','brent'].forEach(function(k){
+  ['gold','us30','nas100','brent','btcusd'].forEach(function(k){
     quote("q-"+k,INST[k].tv); fillWeekly("wk-"+k,"sm-"+k,INST[k]);
   });
 }
