@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'tools/compare_strategies.py'
+      - 'liqx.py'
       - '.github/workflows/compare-strategies.yml'
 permissions:
   contents: write
