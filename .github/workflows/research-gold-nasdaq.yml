@@ -11,6 +11,7 @@ permissions:
 # Gold tries Twelve Data first, then FXEmpire/OANDA CFD.
 # Keltner squeeze indicator uses an explicit dataframe column.
 # Replay allows only one open trade and RSI(2) uses threshold crossings.
+# Re-run after refinement of the trade accounting.
 concurrency:
   group: strategy-research-gold-nasdaq
   cancel-in-progress: false
