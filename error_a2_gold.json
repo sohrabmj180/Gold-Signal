@@ -1,5 +1,0 @@
-{
- "time_utc": "2026-12-31T23:01:09.219434+00:00",
- "error": "RuntimeError('TwelveData request failed: ReadTimeout')",
- "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 215, in main\n    run_one(key, **kw)\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/a2.py\", line 195, in run_one\n    prep = S.prepare(fetch(), now)\n                     ^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liq.py\", line 397, in fetch_m5\n    raise RuntimeError(\"TwelveData request failed: \" + type(e).__name__) from None\nRuntimeError: TwelveData request failed: ReadTimeout\n"
-}
