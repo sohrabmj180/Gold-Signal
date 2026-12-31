@@ -53,7 +53,7 @@ def _fetch_yahoo(code, limit, get=requests.get):
     for symbol in symbols:
         try:
             encoded = requests.utils.quote(symbol, safe="")
-            r = get(YAHOO_HOST + encoded, params={"range": "5d", "interval": "5m", "events": "history",
+            r = get(YAHOO_HOST + encoded, params={"range": "60d", "interval": "5m", "events": "history",
                      "includePrePost": "false"}, headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
                      "Accept": "application/json"}, timeout=25)
             if r.status_code != 200:
