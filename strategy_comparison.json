@@ -1,0 +1,83 @@
+{
+  "gold": {
+    "candles": 1499,
+    "from": "2026-12-26T01:00:00+00:00",
+    "to": "2026-12-31T05:50:00+00:00",
+    "A2": {
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": null,
+      "expectancy_R": null,
+      "profit_factor": null,
+      "net_R": 0,
+      "max_drawdown_R": 0.0,
+      "unresolved": 0
+    },
+    "LIQ": {
+      "trades": 11,
+      "wins": 4,
+      "losses": 7,
+      "win_rate": 0.36363636363636365,
+      "expectancy_R": -0.22727272727272727,
+      "profit_factor": 0.6428571428571429,
+      "net_R": -2.5,
+      "max_drawdown_R": 5.75,
+      "unresolved": 2
+    }
+  },
+  "us30": {
+    "candles": 799,
+    "from": "2026-12-28T08:20:00+00:00",
+    "to": "2026-12-31T05:50:00+00:00",
+    "A2": {
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate": 0.0,
+      "expectancy_R": -1.0,
+      "profit_factor": 0.0,
+      "net_R": -1.0,
+      "max_drawdown_R": 1.0,
+      "unresolved": 0
+    },
+    "LIQ": {
+      "trades": 5,
+      "wins": 4,
+      "losses": 1,
+      "win_rate": 0.8,
+      "expectancy_R": 0.2,
+      "profit_factor": 2.0,
+      "net_R": 1.0,
+      "max_drawdown_R": 1.0,
+      "unresolved": 7
+    }
+  },
+  "nas100": {
+    "candles": 799,
+    "from": "2026-12-28T08:20:00+00:00",
+    "to": "2026-12-31T05:50:00+00:00",
+    "A2": {
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate": 0.0,
+      "expectancy_R": -1.0,
+      "profit_factor": 0.0,
+      "net_R": -1.0,
+      "max_drawdown_R": 1.0,
+      "unresolved": 0
+    },
+    "LIQ": {
+      "trades": 9,
+      "wins": 5,
+      "losses": 4,
+      "win_rate": 0.5555555555555556,
+      "expectancy_R": 0.5,
+      "profit_factor": 2.125,
+      "net_R": 4.5,
+      "max_drawdown_R": 2.0,
+      "unresolved": 3
+    }
+  }
+}
