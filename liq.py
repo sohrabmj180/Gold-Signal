@@ -169,7 +169,8 @@ def track(sig, c_open, high, low):
         if h >= order:                                           # back at the entry: nothing is announced
             sig["status"], sig["close_time"] = "ENDED", c_open.isoformat()
             return ev
-    elif h >= sl:
+    elif h >= sl and l > tps[0]:
+        # Before TP1, SL is announced only if TP1 was not touched on this candle.
         sig["status"], sig["close_time"] = "SL", c_open.isoformat()
         ev.append({"type": "sl", "sid": sid})
         return ev
