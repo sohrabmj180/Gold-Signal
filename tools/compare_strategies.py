@@ -52,14 +52,35 @@ def liq_r(sig):
     # 25% scale-out at each of four 1R targets; remainder moves to breakeven after TP1.
     if sig["status"] == "SL" and hit == 0: return -1.0
     if sig["status"] == "TP4": return 2.5
-    if hit >= 1: return 0.25 + 0.25*max(0, hit-1)*hit
+    if hit >= 1: return 0.25 * hit * (hit + 1) / 2
     return None
 
 def replay_a2(df, key):
     st = a2.new_state()
-    st["last_processed"] = (df.index[0] - pd.Timedelta(minutes=5)).isoformat()
     with a2.Overrides(key):
-        a2.advance(st, df, df.index[-1] + pd.Timedelta(minutes=5), a2.PROFILES[key]["name"])
+        for i in range(len(df)):
+            ts, row = df.index[i], df.iloc[i]
+            # Track existing A2 positions before evaluating a fresh setup.
+            for sig in list(st["signals"].values()):
+                if sig["status"] != "ACTIVE":
+                    continue
+                if ts >= a2.E.market_close_after(pd.Timestamp(sig["created"])):
+                    sig["status"], sig["close_time"] = "EXPIRED", ts.isoformat()
+                else:
+                    liq.track(sig, ts, float(row["High"]), float(row["Low"]))
+                    if sig["status"] == "SL":
+                        st["last_sl"][sig["side"]] = (ts + S.TF).isoformat()
+            res = S.evaluate_at(df, i, a2._ctx(st), None)
+            if res["status"] != "SIGNAL":
+                continue
+            st["last_sig"][res["side"]] = res["time_utc"]
+            # Production A2 freshness test, evaluated at the current replay candle.
+            if abs(float(df["Close"].iloc[i]) - res["reference_price"]) > a2.a2("A2_LATE_ATR") * res["atr"]:
+                continue
+            sid = st["next_id"]; st["next_id"] += 1
+            sig = liq.build_signal(sid, res["side"], "A" + res["time_utc"], res["entry"], pd.Timestamp(res["time_utc"]))
+            sig.update(status="ACTIVE", entry_time=ts.isoformat(), kind="market", setup="A")
+            st["signals"][str(sid)] = sig
     return list(st["signals"].values())
 
 def a2_r(sig):
