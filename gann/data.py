@@ -21,9 +21,9 @@ def _yahoo_fetch(symbol, tf, limit, get=requests.get):
     interval = "5m" if tf == "5M" else "1h"
     period = "5d" if tf == "5M" else "60d"
     try:
-        r = get("https://query1.finance.yahoo.com/v8/finance/chart/BZ=F",
+        r = get("https://query1.finance.yahoo.com/v8/finance/chart/BZ%3DF",
                 params={"range": period, "interval": interval, "events": "history",
-                        "includePrePost": "true"},
+                        "includePrePost": "false"},
                 headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
                          "Accept": "application/json"}, timeout=25)
     except requests.RequestException as e:
