@@ -1,5 +1,6 @@
 import requests
 from urllib.parse import quote
+from datetime import datetime, timedelta, timezone
 
 HOSTS = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
 SYMBOLS = ["BZ=F", "BZT=F", "BRN=F", "LCO=F", "UKOIL", "COIL", "LCOc1"]
@@ -17,7 +18,7 @@ for host in HOSTS:
                 result = (chart.get("result") or [None])[0]
                 if not result:
                     err = chart.get("error") or f"HTTP {r.status_code}"
-                    print(f"PROBE {host.split('//')[1]} {symbol} {interval}: FAIL {str(err)[:160]}")
+                    print(f"PROBE {host.split('//')[1]} {symbol} {interval}: FAIL {str(err)[:120]}")
                     continue
                 ts = result.get("timestamp") or []
                 q = result.get("indicators", {}).get("quote", [{}])[0]
@@ -26,4 +27,27 @@ for host in HOSTS:
                 latest = ts[-1] if ts else None
                 print(f"PROBE {host.split('//')[1]} {symbol} {interval}: rows={valid} latest_epoch={latest}")
             except Exception as e:
-                print(f"PROBE {host.split('//')[1]} {symbol} {interval}: EXC {type(e).__name__} {str(e)[:120]}")
+                print(f"PROBE {host.split('//')[1]} {symbol} {interval}: EXC {type(e).__name__} {str(e)[:100]}")
+
+# Free no-key CFD OHLC candidate from AlgoSpecial. Probe exact strategy timeframes.
+end = datetime.now(timezone.utc).date()
+for tf, days in [("M5", 7), ("H1", 60)]:
+    start = end - timedelta(days=days)
+    params = {"symbol": "UKOIL", "tf": tf, "from": start.isoformat(), "to": end.isoformat(), "format": "json"}
+    try:
+        r = requests.get("https://www.algospecial.com/api/ohlc.php", params=params, headers=HEADERS, timeout=30)
+        print(f"ALGOSPECIAL {tf}: HTTP {r.status_code}")
+        data = r.json() if r.status_code == 200 else {}
+        rows = data.get("data") or []
+        print(f"ALGOSPECIAL {tf}: rows={len(rows)} keys={list(data.keys())[:12]}")
+        if rows:
+            print(f"ALGOSPECIAL {tf}: first={rows[0]} last={rows[-1]}")
+        else:
+            print(f"ALGOSPECIAL {tf}: response={str(data)[:500]}")
+    except Exception as e:
+        print(f"ALGOSPECIAL {tf}: EXC {type(e).__name__} {str(e)[:150]}")
+try:
+    q = requests.get("https://www.algospecial.com/api/data-quality.php", params={"symbol":"UKOIL","tf":"M5"}, headers=HEADERS, timeout=30)
+    print(f"ALGOSPECIAL QUALITY: HTTP {q.status_code} {q.text[:1200]}")
+except Exception as e:
+    print(f"ALGOSPECIAL QUALITY: EXC {type(e).__name__} {str(e)[:150]}")
