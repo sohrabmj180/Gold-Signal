@@ -1,0 +1,36 @@
+name: Gann Brent feed validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gann-feed-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gann-feed-test
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas numpy requests tzdata matplotlib
+      - name: Run Gann in protected shadow mode
+        run: python -m gann.shadow
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_TEST_CHAT_ID: ${{ secrets.TG_TEST_CHAT_ID }}
+      - name: Commit validation status
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          for f in gann_state.json gann_events.csv gann_setups.csv gann_signals.csv gann_trades.csv gann_messages.csv gann_status.json error_gann.json; do git add -A "$f" 2>/dev/null || true; done
+          git diff --cached --quiet && exit 0
+          git commit -m gann-feed-validation
+          git pull --rebase
+          git push
