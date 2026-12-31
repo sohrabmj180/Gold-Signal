@@ -1,12 +1,12 @@
 {
  "anchors": {
   "status": "NO_TRADE",
-  "reason": "ANCHORS_ALREADY_BROKEN",
+  "reason": "INSUFFICIENT_HISTORY_FOR_MANUAL_ANCHORS",
   "anchors": null,
   "created_at": null,
   "history": []
  },
- "last_scanned": "2026-12-24T19:00:00+00:00",
+ "last_scanned": "2026-12-31T05:05:00+00:00",
  "seen": [],
  "engine": null,
  "engine_anchor": null,

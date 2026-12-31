@@ -1,18 +1,20 @@
 {
  "mode": "SHADOW",
+ "data_source": "Biquote UKOIL CFD",
  "symbol": "BRENT",
  "anchors_status": "NO_TRADE",
- "reason": "ANCHORS_ALREADY_BROKEN",
+ "reason": "INSUFFICIENT_HISTORY_FOR_MANUAL_ANCHORS",
  "setup_state": "NO_TRADE",
  "active_setups": [],
  "open_trades": [],
  "new_messages": [],
+ "chart_error": null,
  "new_signals": [],
  "anchors": null,
  "fan": null,
- "price": 90.493,
+ "price": 86.969,
  "nearest_targets": [],
- "market_open": false,
+ "market_open": true,
  "new_events": [],
- "generated_at": "2026-12-26T08:48:32.399696+00:00"
+ "generated_at": "2026-12-31T05:12:46.850058+00:00"
 }
