@@ -1,57 +1,71 @@
-"""Gann data layer. Yahoo Finance Brent futures (BZ=F) only; iTick is disabled.\n4H candles are built from 1H (anchors.h4_from_h1). Candle time is UTC."""
+"""Gann Brent data layer: Biquote UKOIL OTC CFD, UTC candles, public API."""
+import numpy as np
 import pandas as pd
 import requests
 
-def _yahoo_fetch(symbol, tf, limit, get=requests.get):
-    """Public Yahoo chart fallback; BZ=F is the Brent futures benchmark."""
-    interval = "5m" if tf == "5M" else "1h"
-    period = "5d" if tf == "5M" else "60d"
+BIQUOTE_OHLC = "https://biquote.io/api/UKOIL/ohlc"
+
+
+def _biquote_fetch(tf, limit, get=requests.get):
+    tf = str(tf).upper().strip()
+    interval = {"5M": "5m", "1H": "1h"}.get(tf)
+    if interval is None:
+        raise RuntimeError("Unsupported Biquote timeframe: " + tf)
     try:
-        r = get("https://query1.finance.yahoo.com/v8/finance/chart/BZ%3DF",
-                params={"range": period, "interval": interval, "events": "history",
-                        "includePrePost": "false"},
-                headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
-                         "Accept": "application/json"}, timeout=25)
+        r = get(
+            BIQUOTE_OHLC,
+            params={"interval": interval, "limit": 1000},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
+                     "Accept": "application/json"},
+            timeout=25,
+        )
     except requests.RequestException as e:
-        raise RuntimeError("Yahoo fallback request failed: " + type(e).__name__) from None
+        raise RuntimeError("Biquote Brent request failed: " + type(e).__name__) from None
     if r.status_code != 200:
-        raise RuntimeError(f"Yahoo Brent fallback HTTP {r.status_code}")
+        raise RuntimeError(f"Biquote Brent HTTP {r.status_code}")
     try:
         payload = r.json()
     except ValueError:
-        raise RuntimeError("Yahoo Brent fallback returned invalid JSON") from None
-    chart = payload.get("chart", {})
-    if chart.get("error") or not chart.get("result"):
-        raise RuntimeError("Yahoo Brent futures returned no data")
-    result = chart["result"][0]
-    quote = result.get("indicators", {}).get("quote", [{}])[0]
+        raise RuntimeError("Biquote Brent returned invalid JSON") from None
+    if str(payload.get("symbol", "")).upper() != "UKOIL":
+        raise RuntimeError("Biquote returned an unexpected symbol")
+    if str(payload.get("interval", "")).lower() != interval:
+        raise RuntimeError("Biquote returned an unexpected timeframe")
+
     rows = []
-    for i, ts in enumerate(result.get("timestamp") or []):
+    for bar in payload.get("bars") or []:
+        # Keep only completed candles; the current candle is not final OHLC.
+        if bar.get("isOpen") is True:
+            continue
         try:
-            vals = [quote[k][i] for k in ("open", "high", "low", "close")]
-            if any(v is None for v in vals):
+            ts = pd.Timestamp(bar["openTime"])
+            ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+            vals = [float(bar[k]) for k in ("open", "high", "low", "close")]
+            if not all(np.isfinite(v) and v > 0 for v in vals):
                 continue
-            o, h, l, c = map(float, vals)
-            if not all(pd.notna(v) for v in (o, h, l, c)):
-                continue
+            o, h, l, c = vals
             if h < max(o, c, l) or l > min(o, c, h):
                 continue
             rows.append((ts, o, h, l, c))
-        except (KeyError, IndexError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             continue
     if not rows:
-        raise RuntimeError("Yahoo Brent futures returned no valid OHLC candles")
-    df = pd.DataFrame(rows, columns=["t", "Open", "High", "Low", "Close"])
-    df.index = pd.to_datetime(df.pop("t"), unit="s", utc=True)
+        raise RuntimeError(f"Biquote returned no closed Brent {interval} candles")
+
+    df = pd.DataFrame(rows, columns=["Time", "Open", "High", "Low", "Close"])
+    df = df.set_index("Time")
     df = df[~df.index.duplicated(keep="last")].sort_index()
-    df = df.tail(int(limit)).astype(float)
-    df.attrs["source"] = "Yahoo BZ=F"
-    return df
+    if limit and int(limit) > 0:
+        df = df.tail(int(limit))
+    if len(df) < 20:
+        raise RuntimeError(f"Not enough Biquote Brent {interval} candles: {len(df)}")
+    df.attrs["source"] = "Biquote UKOIL CFD"
+    print(f"BRENT {tf}: Biquote UKOIL CFD | {len(df)} closed candles | Latest: {df.index[-1]}")
+    return df.astype(float)
+
 
 def fetch(symbol, tf, limit, get=requests.get):
-    """Yahoo Finance only. No iTick API calls or credentials are used."""
+    """Biquote UKOIL CFD only; no iTick or Yahoo futures fallback."""
     if str(symbol).upper() != "BRENT":
         raise RuntimeError("Unsupported instrument: " + str(symbol))
-    df = _yahoo_fetch(symbol, tf, limit, get=get)
-    print(f"{symbol} {tf}: Yahoo Finance BZ=F | {len(df)} candles | {df.index[-1]}")
-    return df
+    return _biquote_fetch(tf, limit, get=get)
