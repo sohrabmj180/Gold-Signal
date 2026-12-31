@@ -5,8 +5,7 @@ Data source: Yahoo Finance only, 5-minute candles. iTick is disabled.
 US30  = ^DJI
 NAS100 = ^NDX
 
-The fetch_itick() name and signature are kept for compatibility
-with a2.py. No API key is required.
+No API key is required.
 Gold engine and configuration are not modified.
 """
 
@@ -84,8 +83,8 @@ def _fetch_yahoo(code, limit, get=requests.get):
     raise RuntimeError("Yahoo sources failed; " + " | ".join(errors))
 
 
-def fetch_itick(code, region=None, limit=800, get=requests.get):
-    """Legacy-compatible name; fetches Yahoo Finance only. No iTick requests or keys."""
+def fetch_market_data(code, region=None, limit=800, get=requests.get):
+    """Fetches Yahoo Finance only. No iTick requests or keys."""
     code = str(code).upper().strip()
     if code not in YAHOO_SYMBOLS:
         raise RuntimeError("Unsupported instrument: " + code)
