@@ -1,0 +1,50 @@
+name: Test TickerLayer Brent
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify Brent quote and OHLC access
+        env:
+          TICKERLAYER_API_KEY: ${{ secrets.TICKERLAYER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, sys, datetime as dt, requests
+          key = os.environ.get("TICKERLAYER_API_KEY", "")
+          if not key:
+              print("FAIL: TICKERLAYER_API_KEY secret is missing")
+              sys.exit(1)
+          base = "https://api.tickerlayer.com"
+          headers = {"x-api-key": key, "Accept": "application/json"}
+          def get(path, params=None):
+              r = requests.get(base + path, headers=headers, params=params, timeout=20)
+              if r.status_code != 200:
+                  print(f"FAIL: {path} returned HTTP {r.status_code}: {r.text[:300]}")
+                  sys.exit(1)
+              return r.json()
+          q = get("/commodities/snapshot/BRENTUSD")
+          if q.get("symbol") != "BRENTUSD" or q.get("last_price") is None:
+              print("FAIL: quote response missing valid Brent price")
+              sys.exit(1)
+          ts = q.get("last_timestamp")
+          age = (dt.datetime.now(dt.timezone.utc).timestamp() - ts / 1000) if ts else None
+          print(f"QUOTE OK | symbol={q['symbol']} | bid={q.get('bid')} | ask={q.get('ask')} | last={q.get('last_price')} | timestamp={ts} | age_seconds={None if age is None else round(age,1)}")
+          today = dt.datetime.now(dt.timezone.utc).date()
+          start = today - dt.timedelta(days=7)
+          bars = get(f"/commodities/agg/BRENTUSD/5/minute/{start.isoformat()}/{today.isoformat()}", {"sort":"desc","limit":5000})
+          rows = bars.get("results") or []
+          if len(rows) < 20:
+              print(f"FAIL: too few M5 bars: {len(rows)}")
+              sys.exit(1)
+          latest = max(rows, key=lambda x: x.get("t", 0))
+          bar_age = dt.datetime.now(dt.timezone.utc).timestamp() - latest["t"] / 1000
+          print(f"M5 OK | count={len(rows)} | latest_close={latest.get('c')} | bar_time_utc={dt.datetime.fromtimestamp(latest['t']/1000,dt.timezone.utc).isoformat()} | age_seconds={round(bar_age,1)}")
+          print("TEST PASSED: credentials, quote endpoint and 5-minute OHLC endpoint are accessible.")
+          PY
