@@ -1,6 +1,10 @@
 name: Research strategies - Gold and Nasdaq (read only)
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'tools/research_gold_nasdaq.py'
+      - '.github/workflows/research-gold-nasdaq.yml'
 permissions:
   contents: write
 concurrency:
