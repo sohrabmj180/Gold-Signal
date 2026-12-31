@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 import requests
 
+# FXEmpire exposes OANDA BCO/USD candles; validate completed M5 bars only.
 URL = "https://p.fxempire.com/oanda/candles/latest"
 INSTRUMENT = "BCO/USD"
 GRANULARITY = "M5"
