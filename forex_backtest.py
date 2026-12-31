@@ -24,7 +24,7 @@ def backtest(key):
  S.TF=pd.Timedelta(minutes=5)
  prep=S.prepare(raw,now_utc=raw.index[-1]+S.TF)
  if not prep["ok"]: raise RuntimeError("prepare failed: "+str(prep["reason"]))
- df=prep["df"]; active=[]; trades=[]; last_sig={"BUY":None,"SELL":None}; last_sl={"BUY":None,"SELL":None}; sid=1
+ df=prep["df"]; active=[]; trades=[]; expired_unresolved=0; last_sig={"BUY":None,"SELL":None}; last_sl={"BUY":None,"SELL":None}; sid=1
  for i in range(len(df)):
   ts,row=df.index[i],df.iloc[i]
   for sig in list(active):
@@ -32,8 +32,11 @@ def backtest(key):
    if sig["status"]!="ACTIVE": active.remove(sig)
    if sig["status"]=="SL": last_sl[sig["side"]]=ts+S.TF
    if sig["status"] in ("SL","TP4","ENDED","EXPIRED"):
-    gross=-1.0 if sig["status"]=="SL" else 3.0 if sig["tp_hit"]>=2 else 1.0 if sig["tp_hit"]==1 else 0.0
-    trades.append({"id":sig["id"],"side":sig["side"],"status":sig["status"],"tp_hit":sig["tp_hit"],"gross_R":gross})
+    if sig["status"]=="EXPIRED" and sig["tp_hit"]==0:
+     expired_unresolved+=1
+    else:
+     gross=-1.0 if sig["status"]=="SL" else 3.0 if sig["tp_hit"]>=2 else 1.0
+     trades.append({"id":sig["id"],"side":sig["side"],"status":sig["status"],"tp_hit":sig["tp_hit"],"gross_R":gross})
   ctx={"open":{s:any(x["side"]==s and x["status"]=="ACTIVE" for x in active) for s in ("BUY","SELL")},
        "last_signal_time":{k:None if v is None else pd.Timestamp(v) for k,v in last_sig.items()},
        "last_sl_time":{k:None if v is None else pd.Timestamp(v) for k,v in last_sl.items()}}
@@ -63,7 +66,7 @@ def backtest(key):
   "profit_factor_net":round(pf,3) if pf is not None else None,
   "expectancy_net_R":round(sum(x["net_R"] for x in closed)/len(closed),4) if closed else None,
   "net_R":round(sum(x["net_R"] for x in closed),4),"max_drawdown_R":round(dd,4),
-  "still_open":len(active),"trade_details":closed}
+  "expired_unresolved":expired_unresolved,"still_open":len(active),"trade_details":closed}
 
 def main():
  report={"created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
