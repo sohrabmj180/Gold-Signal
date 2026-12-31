@@ -226,7 +226,7 @@ def run_one(
 
         fx = fetch or (
             lambda:
-            fetch_itick(
+            fetch_market_data(
                 p["code"],
                 p["region"],
                 p["cfg"]["LIQ_OUTPUTSIZE"],
