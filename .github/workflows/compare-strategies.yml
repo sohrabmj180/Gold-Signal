@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install pandas numpy requests matplotlib tzdata
+      - name: Probe FXEmpire index CFD symbols (read only)
+        run: python tools/probe_fxempire_indices.py
+        continue-on-error: true
       - name: Run comparison
         run: python tools/compare_strategies.py
         env:
