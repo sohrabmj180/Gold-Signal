@@ -1,0 +1,31 @@
+name: Forex A2 read-only backtest
+on:
+  push:
+    branches: [main]
+    paths:
+      - "forex_backtest.py"
+      - ".github/workflows/forex-backtest.yml"
+      - "strategy.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pandas numpy requests tzdata
+      - name: Run FX backtests (read-only)
+        run: python forex_backtest.py
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forex-a2-backtest
+          path: forex_backtest_results.json
+          if-no-files-found: warn
