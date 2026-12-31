@@ -51,7 +51,7 @@
         },
         {
           "name": "Commit",
-          "run": "git config user.name bot\ngit config user.email bot@users.noreply.github.com\nfor f in a2_gold_signal.json a2_gold_state.json a2_gold_log.csv error_a2_gold.json a2_us30_signal.json a2_us30_state.json a2_us30_log.csv error_a2_us30.json a2_nas100_signal.json a2_nas100_state.json a2_nas100_log.csv error_a2_nas100.json a2_brent_signal.json a2_brent_state.json a2_brent_log.csv error_a2_brent.json; do git add -A \"$f\" 2>/dev/null || true; done\ngit diff --cached --quiet && exit 0\ngit commit -m update\ngit pull --rebase\ngit push"
+          "run": "git config user.name bot\ngit config user.email bot@users.noreply.github.com\nfor f in a2_gold_signal.json a2_gold_state.json a2_gold_log.csv error_a2_gold.json a2_us30_signal.json a2_us30_state.json a2_us30_log.csv error_a2_us30.json a2_nas100_signal.json a2_nas100_state.json a2_nas100_log.csv error_a2_nas100.json a2_brent_signal.json a2_brent_state.json a2_brent_log.csv error_a2_brent.json a2_btcusd_signal.json a2_btcusd_state.json a2_btcusd_log.csv error_a2_btcusd.json; do git add -A \"$f\" 2>/dev/null || true; done\ngit diff --cached --quiet && exit 0\ngit commit -m update\ngit pull --rebase\ngit push"
         }
       ]
     }
