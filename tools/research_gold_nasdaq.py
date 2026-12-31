@@ -11,10 +11,20 @@ import requests
 import config as C
 import strategy as S
 import liqx
+from brent_feed import fetch_oanda_cfd_ohlc
 
 def gold_data():
-    # Production XAU/USD spot feed, M15. TD_OUTPUTSIZE is set to 5000 in config.
-    return S.fetch_raw().sort_index()
+    # Prefer the configured Twelve Data spot feed. If its credential is rejected,
+    # try FXEmpire/OANDA XAU/USD M15; never silently substitute a different market.
+    try:
+        frame = S.fetch_raw().sort_index()
+        frame.attrs["source"] = "TwelveData XAU/USD spot"
+        return frame
+    except Exception as primary:
+        print(f"TwelveData Gold unavailable: {type(primary).__name__}: {primary}")
+    frame = fetch_oanda_cfd_ohlc("XAU/USD", "15M", limit=800)
+    frame.attrs["source"] = "FXEmpire/OANDA XAU/USD CFD"
+    return frame.sort_index()
 
 def nas_data():
     # Production NAS100/USD FXEmpire/OANDA CFD feed, M5.
