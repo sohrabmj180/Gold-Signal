@@ -1,12 +1,9 @@
 
 """
-liqx.py - US30 and NAS100 index signal data.
-Data source: Yahoo Finance only, 5-minute candles. iTick is disabled.
-US30  = ^DJI
-NAS100 = ^NDX
-
-No API key is required.
-Gold engine and configuration are not modified.
+liqx.py - US30, NAS100 and Brent signal data.
+US30/NAS100: Yahoo Finance, 5-minute candles.
+BRENT: Biquote UKOIL OTC CFD, 5-minute candles (public API, no key).
+iTick is disabled. Gold engine and configuration are not modified.
 """
 
 import os
@@ -25,9 +22,10 @@ import liq
 
 YAHOO_HOST = "https://query1.finance.yahoo.com/v8/finance/chart/"
 
-# Use the continuously traded futures contracts as Yahoo fallbacks for US indices.
-YAHOO_SYMBOLS = {"US30": "YM=F", "NAS100": "NQ=F", "BRENT": "BZ=F"}
-YAHOO_ALTERNATES = {"US30": "^DJI", "NAS100": "^NDX", "BRENT": "BZ=F"}
+# Yahoo sources for the two US indices. Brent uses a separate CFD feed below.
+YAHOO_SYMBOLS = {"US30": "YM=F", "NAS100": "NQ=F"}
+YAHOO_ALTERNATES = {"US30": "^DJI", "NAS100": "^NDX"}
+BIQUOTE_OHLC = "https://biquote.io/api/UKOIL/ohlc"
 def _valid_frame(rows, code, limit):
     if not rows:
         raise RuntimeError(f"No OHLC candles received for {code}")
@@ -83,13 +81,65 @@ def _fetch_yahoo(code, limit, get=requests.get):
     raise RuntimeError("Yahoo sources failed; " + " | ".join(errors))
 
 
+def _fetch_biquote_brent(limit, get=requests.get):
+    """Fetch closed 5-minute UKOIL CFD candles from Biquote's public API."""
+    try:
+        r = get(
+            BIQUOTE_OHLC,
+            params={"interval": "5m", "limit": 1000},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
+                     "Accept": "application/json"},
+            timeout=25,
+        )
+    except requests.RequestException as e:
+        raise RuntimeError("Biquote Brent request failed: " + type(e).__name__) from None
+
+    if r.status_code != 200:
+        raise RuntimeError(f"Biquote Brent HTTP {r.status_code}")
+
+    try:
+        payload = r.json()
+    except ValueError:
+        raise RuntimeError("Biquote Brent returned invalid JSON") from None
+
+    if str(payload.get("symbol", "")).upper() != "UKOIL":
+        raise RuntimeError("Biquote returned an unexpected symbol")
+    if str(payload.get("interval", "")).lower() != "5m":
+        raise RuntimeError("Biquote returned an unexpected timeframe")
+
+    rows = []
+    for bar in payload.get("bars") or []:
+        # Never feed a still-forming candle into the strategy.
+        if bar.get("isOpen") is True:
+            continue
+        try:
+            ts = pd.Timestamp(bar["openTime"])
+            ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+            o, h, l, close = (float(bar[k]) for k in ("open", "high", "low", "close"))
+            if not all(np.isfinite(v) and v > 0 for v in (o, h, l, close)):
+                continue
+            rows.append({"Time": ts.timestamp(), "Open": o, "High": h, "Low": l, "Close": close})
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+
+    df = _valid_frame(rows, "BRENT", limit)
+    last_closed_at = df.index[-1] + pd.Timedelta(minutes=5)
+    lag_minutes = (pd.Timestamp.now(tz="UTC") - last_closed_at).total_seconds() / 60
+    if lag_minutes > 20:
+        raise RuntimeError(f"Biquote UKOIL feed is stale: last closed candle {df.index[-1]} UTC ({lag_minutes:.1f} min lag)")
+
+    print(f"BRENT: Biquote UKOIL CFD | {len(df)} closed M5 candles | Latest: {df.index[-1]} | lag: {lag_minutes:.1f} min")
+    return df
+
+
 def fetch_market_data(code, region=None, limit=800, get=requests.get):
-    """Fetches Yahoo Finance only. No iTick requests or keys."""
+    """Yahoo for US indices; Biquote UKOIL CFD for Brent. No iTick requests or keys."""
     code = str(code).upper().strip()
+    if code == "BRENT":
+        return _fetch_biquote_brent(limit, get=get)
     if code not in YAHOO_SYMBOLS:
         raise RuntimeError("Unsupported instrument: " + code)
     return _fetch_yahoo(code, limit, get=get)
-
 
 COMMON = {
     "LIQ_ORDER_OFFSET_USD": 0.0,
