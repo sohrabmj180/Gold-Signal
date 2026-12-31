@@ -1,5 +1,5 @@
 """
-a2.py - setup A (EMA pullback) on the 5-MINUTE timeframe with the NEW trade management, for XAUUSD, US30, NAS100 and BRENT.   Run:  python a2.py
+a2.py - setup A (EMA pullback) on the 5-MINUTE timeframe with the NEW trade management, for XAUUSD, US30, NAS100, BRENT and BTCUSD.   Run:  python a2.py
 Env: TG_TOKEN, TG_CHAT_ID, TD_KEY (gold M5, Twelve Data). Index and Brent candles use FXEmpire/OANDA via liqx.py.
 The rules of setup A are unchanged and still counted in CANDLES (EMA 20/50/200, pullback within 5 candles, cooldown 8 candles ...),
 so on M5 every window is three times shorter in real time than it was on M15.
@@ -28,6 +28,7 @@ PROFILES = {
     "us30": {"name": "US30", "index": ("US30", "GB"), "pip": 1.0, "cfg": {"SPREAD_USD": 1.0, "MIN_CANDLES": 250}},
     "nas100": {"name": "NAS100", "index": ("NAS100", "GB"), "pip": 1.0, "cfg": {"SPREAD_USD": 1.0, "MIN_CANDLES": 250}},
     "brent": {"name": "BRENT", "index": ("BRENT", None), "pip": 0.01, "cfg": {"SPREAD_USD": 0.03, "MIN_CANDLES": 250}},
+    "btcusd": {"name": "BTCUSD", "index": ("BTCUSD", None), "pip": 10.0, "cfg": {"SPREAD_USD": 30.0, "MIN_CANDLES": 600}},
 }
 MSG_EXPIRE = "⏱ این سیگنال منقضی شد."
 MSG_TP_A = {1: "تی‌پی اول تاچ شد ✅\nریوارد ۲", 2: "🎯 فول تی‌پی شد ✅\n\nنوش جان همه شما عزیزان 🌹"}
