@@ -25,11 +25,107 @@ import liq
 
 
 YAHOO_HOST = "https://query1.finance.yahoo.com/v8/finance/chart/"
+ITICK_HOST = "https://api-free.itick.org"
 
-YAHOO_SYMBOLS = {
-    "US30": "^DJI",
-    "NAS100": "^NDX",
+# Use the continuously traded futures contracts as Yahoo fallbacks for US indices.
+YAHOO_SYMBOLS = {"US30": "YM=F", "NAS100": "NQ=F", "BRENT": "BZ=F"}
+ITICK_SYMBOLS = {
+    "US30": ("indices", "US30", "GB"),
+    "NAS100": ("indices", "NAS100", "GB"),
+    "BRENT": ("forex", "UKOIL", "GB"),
 }
+
+def _valid_frame(rows, code, limit):
+    if not rows:
+        raise RuntimeError(f"No OHLC candles received for {code}")
+    df = pd.DataFrame(rows)
+    df = df[["Time", "Open", "High", "Low", "Close"]]
+    df = df.replace([np.inf, -np.inf], np.nan).dropna()
+    for c in ("Open", "High", "Low", "Close"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    df = df.dropna()
+    df = df[(df["High"] >= df[["Open", "Close", "Low"]].max(axis=1)) &
+            (df["Low"] <= df[["Open", "Close", "High"]].min(axis=1))]
+    df["Time"] = pd.to_datetime(df["Time"], unit="s", utc=True, errors="coerce")
+    df = df.dropna(subset=["Time"]).set_index("Time")
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    if limit and int(limit) > 0:
+        df = df.tail(int(limit))
+    if len(df) < 250:
+        raise RuntimeError(f"Not enough candles for {code}: {len(df)}")
+    return df[["Open", "High", "Low", "Close"]].astype(float)
+
+def _fetch_itick(code, limit, get=requests.get):
+    key = os.getenv("ITICK_KEY2") or os.getenv("ITICK_KEY")
+    if not key:
+        raise RuntimeError("ITICK_KEY is not configured")
+    product, symbol, region = ITICK_SYMBOLS[code]
+    url = f"{ITICK_HOST}/{product}/kline"
+    r = get(url, params={"region": region, "code": symbol, "kType": 2, "limit": max(300, int(limit))},
+            headers={"accept": "application/json", "token": key}, timeout=25)
+    if r.status_code != 200:
+        raise RuntimeError(f"iTick HTTP {r.status_code} for {code}")
+    payload = r.json()
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if isinstance(data, dict):
+        data = data.get("list") or data.get("data") or data.get("items")
+    rows = []
+    for item in data or []:
+        try:
+            ts = float(item.get("t"))
+            if ts > 1e11:
+                ts /= 1000.0
+            rows.append({"Time": ts, "Open": item.get("o"), "High": item.get("h"),
+                         "Low": item.get("l"), "Close": item.get("c")})
+        except (TypeError, ValueError, AttributeError):
+            continue
+    return _valid_frame(rows, code, limit)
+
+def _fetch_yahoo(code, limit, get=requests.get):
+    symbol = YAHOO_SYMBOLS[code]
+    r = get(YAHOO_HOST + symbol, params={"range": "5d", "interval": "5m", "events": "history",
+             "includePrePost": "true"}, headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
+             "Accept": "application/json"}, timeout=25)
+    if r.status_code != 200:
+        raise RuntimeError(f"Yahoo HTTP {r.status_code} for {code}")
+    payload = r.json()
+    chart = payload.get("chart", {})
+    if chart.get("error") or not chart.get("result"):
+        raise RuntimeError(f"Yahoo returned no data for {code}")
+    result = chart["result"][0]
+    quote = result.get("indicators", {}).get("quote", [{}])[0]
+    rows = []
+    for i, ts in enumerate(result.get("timestamp") or []):
+        try:
+            vals = [quote[k][i] for k in ("open", "high", "low", "close")]
+            if any(v is None for v in vals):
+                continue
+            o, h, l, c = map(float, vals)
+            rows.append({"Time": float(ts), "Open": o, "High": h, "Low": l, "Close": c})
+        except (IndexError, TypeError, ValueError, KeyError):
+            continue
+    return _valid_frame(rows, code, limit)
+
+def fetch_itick(code, region=None, limit=800, get=requests.get):
+    """Compatibility fetcher: iTick primary, Yahoo futures as fallback for all three instruments."""
+    code = str(code).upper().strip()
+    if code not in ITICK_SYMBOLS:
+        raise RuntimeError("Unsupported instrument: " + code)
+    errors = []
+    try:
+        df = _fetch_itick(code, limit, get=get)
+        print(f"{code}: iTick | {len(df)} candles | Latest: {df.index[-1]}")
+        return df
+    except Exception as e:
+        errors.append("iTick: " + type(e).__name__ + " - " + str(e)[:180])
+    try:
+        df = _fetch_yahoo(code, limit, get=get)
+        print(f"{code}: Yahoo futures {YAHOO_SYMBOLS[code]} | {len(df)} candles | Latest: {df.index[-1]}")
+        return df
+    except Exception as e:
+        errors.append("Yahoo: " + type(e).__name__ + " - " + str(e)[:180])
+    raise RuntimeError(f"{code} data unavailable; " + " | ".join(errors))
+
 
 COMMON = {
     "LIQ_ORDER_OFFSET_USD": 0.0,
@@ -67,7 +163,24 @@ PROFILES = {
             LIQ_LOG_FILE="nas100_log.csv",
             LIQ_SITE_FILE="nas100_signal.json",
         ),
-    },
+    },,
+
+    "brent": {
+        "name": "BRENT",
+        "code": "BRENT",
+        "region": "GB",
+        "cfg": dict(
+            COMMON,
+            LIQ_PIP_USD=0.01,
+            LIQ_SL_PIPS=70,
+            LIQ_TP_PIPS=50,
+            LIQ_MIN_DIST=0.40,
+            LIQ_MAX_DIST=1.90,
+            LIQ_STATE_FILE="brent_state.json",
+            LIQ_LOG_FILE="brent_log.csv",
+            LIQ_SITE_FILE="brent_signal.json",
+        ),
+    }
 }
 
 
@@ -312,7 +425,7 @@ def run_one(
 
     p = PROFILES[key]
 
-    with Overrides(p["name"]):
+    with Overrides(p["name"], p["cfg"]):
 
         fx = fetch or (
             lambda:
