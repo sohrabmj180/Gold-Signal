@@ -4,17 +4,17 @@ Same M5 candles per instrument; production entry/level rules; fees and slippage 
 R accounting: A2 assumes 50% at TP1 (2R), 50% at TP2 (4R); LIQ assumes 25% each at 1R/2R/3R/4R; after TP1 remainder exits at BE.
 Only resolved trades are scored; pending/unresolved trades excluded. Results are descriptive, not proof of edge.
 
---- GOLD | 1499 closed M5 candles | 2026-12-26 01:00:00+00:00 -> 2026-12-31 05:50:00+00:00 ---
+--- GOLD | 1499 closed M5 candles | 2026-12-26 01:45:00+00:00 -> 2026-12-31 06:35:00+00:00 ---
 A2: n=0 W=0 L=0 WR=None Exp=NoneR PF=None Net=0R MaxDD=0.0R unresolved=0
 LIQ: n=11 W=4 L=7 WR=0.36363636363636365 Exp=-0.22727272727272727R PF=0.6428571428571429 Net=-2.5R MaxDD=5.75R unresolved=2
 
---- US30 | 799 closed M5 candles | 2026-12-28 08:20:00+00:00 -> 2026-12-31 05:50:00+00:00 ---
-A2: n=1 W=0 L=1 WR=0.0 Exp=-1.0R PF=0.0 Net=-1.0R MaxDD=1.0R unresolved=0
+--- US30 | 799 closed M5 candles | 2026-12-28 09:05:00+00:00 -> 2026-12-31 06:35:00+00:00 ---
+A2: n=1 W=0 L=1 WR=0.0 Exp=-1.0R PF=0.0 Net=-1.0R MaxDD=1.0R unresolved=1
 LIQ: n=5 W=4 L=1 WR=0.8 Exp=0.2R PF=2.0 Net=1.0R MaxDD=1.0R unresolved=7
 
---- NAS100 | 799 closed M5 candles | 2026-12-28 08:20:00+00:00 -> 2026-12-31 05:50:00+00:00 ---
+--- NAS100 | 799 closed M5 candles | 2026-12-28 09:05:00+00:00 -> 2026-12-31 06:35:00+00:00 ---
 A2: n=1 W=0 L=1 WR=0.0 Exp=-1.0R PF=0.0 Net=-1.0R MaxDD=1.0R unresolved=0
-LIQ: n=9 W=5 L=4 WR=0.5555555555555556 Exp=0.5R PF=2.125 Net=4.5R MaxDD=2.0R unresolved=3
+LIQ: n=9 W=6 L=3 WR=0.6666666666666666 Exp=0.6388888888888888R PF=2.9166666666666665 Net=5.75R MaxDD=2.0R unresolved=3
 
 NOTES: B and C are M15 strategies and are intentionally not mixed into this M5 comparison.
 A2 and LIQ use different production exit plans; R-normalized assumptions above make this explicit.
