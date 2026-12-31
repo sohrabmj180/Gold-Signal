@@ -6,7 +6,7 @@
       - trades that already existed when live mode started stay SILENT (no orphan replies to a signal the channel never saw);
       - a signal older than MAX_SIGNAL_AGE_MIN minutes (a delayed run) is NOT sent and its trade stays silent;
       - the state is saved BEFORE anything is sent, so a crash can never send the same message twice.
-Needs gann_settings.json and the secrets ITICK_KEY2 / ITICK_KEY (+ TG_TOKEN, TG_CHAT_ID for sending).
+Needs gann_settings.json and TG_TOKEN / TG_CHAT_ID for sending. Brent data uses Yahoo Finance only.
 Files: gann_state.json, gann_events.csv, gann_status.json (+ error_gann.json when something fails)."""
 import csv, io, json, os, sys, traceback
 import datetime as dt
