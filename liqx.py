@@ -1,8 +1,7 @@
 
 """
 liqx.py - US30, NAS100 and Brent signal data.
-US30/NAS100: Yahoo Finance, 5-minute candles.
-BRENT: FXEmpire/OANDA BCO/USD CFD, completed 5-minute candles.
+US30/NAS100/BRENT: FXEmpire/OANDA CFD, completed 5-minute candles.
 iTick is disabled. Gold engine and configuration are not modified.
 """
 
@@ -18,14 +17,10 @@ import requests
 
 import config as C
 import liq
-from brent_feed import fetch_brent_ohlc
+from brent_feed import fetch_brent_ohlc, fetch_oanda_cfd_ohlc
 
 
-YAHOO_HOST = "https://query1.finance.yahoo.com/v8/finance/chart/"
-
-# Yahoo sources for the two US indices. Brent uses a separate CFD feed below.
-YAHOO_SYMBOLS = {"US30": "YM=F", "NAS100": "NQ=F"}
-YAHOO_ALTERNATES = {"US30": "^DJI", "NAS100": "^NDX"}
+OANDA_CFD_INSTRUMENTS = {"US30": "US30/USD", "NAS100": "NAS100/USD"}
 BIQUOTE_OHLC = "https://biquote.io/api/UKOIL/ohlc"
 def _valid_frame(rows, code, limit):
     if not rows:
@@ -47,54 +42,19 @@ def _valid_frame(rows, code, limit):
         raise RuntimeError(f"Not enough candles for {code}: {len(df)}")
     return df[["Open", "High", "Low", "Close"]].astype(float)
 
-def _fetch_yahoo(code, limit, get=requests.get):
-    errors = []
-    symbols = list(dict.fromkeys([YAHOO_SYMBOLS[code], YAHOO_ALTERNATES[code]]))
-    for symbol in symbols:
-        try:
-            encoded = requests.utils.quote(symbol, safe="")
-            r = get(YAHOO_HOST + encoded, params={"range": "60d", "interval": "5m", "events": "history",
-                     "includePrePost": "false"}, headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
-                     "Accept": "application/json"}, timeout=25)
-            if r.status_code != 200:
-                raise RuntimeError(f"Yahoo HTTP {r.status_code}")
-            payload = r.json()
-            chart = payload.get("chart", {})
-            if chart.get("error") or not chart.get("result"):
-                raise RuntimeError("Yahoo returned no result")
-            result = chart["result"][0]
-            quote = result.get("indicators", {}).get("quote", [{}])[0]
-            rows = []
-            for i, ts in enumerate(result.get("timestamp") or []):
-                try:
-                    vals = [quote[k][i] for k in ("open", "high", "low", "close")]
-                    if any(v is None for v in vals):
-                        continue
-                    o, h, l, c = map(float, vals)
-                    rows.append({"Time": float(ts), "Open": o, "High": h, "Low": l, "Close": c})
-                except (IndexError, TypeError, ValueError, KeyError):
-                    continue
-            df = _valid_frame(rows, code, limit)
-            print(f"{code}: Yahoo {symbol} | {len(df)} candles | Latest: {df.index[-1]}")
-            return df
-        except Exception as e:
-            errors.append(f"{symbol}: {type(e).__name__} - {str(e)[:100]}")
-    raise RuntimeError("Yahoo sources failed; " + " | ".join(errors))
-
-
 def _fetch_fxempire_brent(limit, get=requests.get):
     """Fetch validated completed M5 candles from FXEmpire/OANDA BCO/USD."""
     return fetch_brent_ohlc("5M", limit=limit, get=get)
 
 
 def fetch_market_data(code, region=None, limit=800, get=requests.get):
-    """Yahoo for US indices; FXEmpire/OANDA BCO/USD CFD for Brent."""
+    """FXEmpire/OANDA CFD candles for US30, NAS100 and Brent."""
     code = str(code).upper().strip()
     if code == "BRENT":
         return _fetch_fxempire_brent(limit, get=get)
-    if code not in YAHOO_SYMBOLS:
-        raise RuntimeError("Unsupported instrument: " + code)
-    return _fetch_yahoo(code, limit, get=get)
+    if code in OANDA_CFD_INSTRUMENTS:
+        return fetch_oanda_cfd_ohlc(OANDA_CFD_INSTRUMENTS[code], "5M", limit=limit, get=get)
+    raise RuntimeError("Unsupported instrument: " + code)
 
 COMMON = {
     "LIQ_ORDER_OFFSET_USD": 0.0,
