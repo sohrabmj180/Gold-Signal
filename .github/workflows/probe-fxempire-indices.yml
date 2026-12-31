@@ -1,0 +1,21 @@
+name: Probe FXEmpire index candles
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/probe_fxempire_indices.py'
+      - '.github/workflows/probe-fxempire-indices.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Probe NAS100 and US30 M5 symbols
+        run: python tools/probe_fxempire_indices.py
