@@ -4,8 +4,8 @@ Env: TG_TOKEN, TG_CHAT_ID, TD_KEY (gold M5, Twelve Data). Index and Brent candle
 The rules of setup A are unchanged and still counted in CANDLES (EMA 20/50/200, pullback within 5 candles, cooldown 8 candles ...),
 so on M5 every window is three times shorter in real time than it was on M15.
 The ENTRY rules are exactly setup A (strategy.evaluate_at). What changed is the trade management:
-  SL = 60 pips from the entry, TP1 = 120 pips (reward 2), TP2 = 240 pips   (1 pip = 0.10 $ for gold, 1 point for the indices).
-  Messages: signal ("entry is active", chart + text) -> reply with a chart when TP1 is touched -> reply "full TP" at TP2.
+  SL = 60 pips from the entry, TP1..TP4 = 60/120/180/240 pips   (1 pip = 0.10 $ for gold, 1 point for the indices).
+  Messages: signal ("entry is active", chart + text) -> chart reply at each of TP1..TP4 -> full TP at TP4.
   A "stop hit" message is sent ONLY before TP1. After TP1 nothing is sent if price comes back to the entry (the signal just ends).
   No daily / weekly / monthly reports.  Files per instrument: a2_<key>_state.json / _log.csv / _signal.json."""
 import os, sys, time, json, traceback, tempfile
@@ -18,7 +18,7 @@ import engine as E
 import liq, liqx
 
 _MISSING = object()
-DEFAULTS = {"A2_SL_PIPS": 60, "A2_TP_PIPS": 120, "A2_N_TP": 2, "A2_ACTIVE_MAX": 288, "A2_TF_MIN": 5, "A2_LATE_ATR": 0.3,
+DEFAULTS = {"A2_SL_PIPS": 60, "A2_TP_PIPS": 60, "A2_N_TP": 4, "A2_ACTIVE_MAX": 288, "A2_TF_MIN": 5, "A2_LATE_ATR": 0.3,
             "A2_EXPIRY_MESSAGE": True, "A2_M5_LIMIT": 1500}
 def a2(name):
     return getattr(C, name, DEFAULTS[name])
@@ -31,7 +31,7 @@ PROFILES = {
     "btcusd": {"name": "BTCUSD", "index": ("BTCUSD", None), "pip": 10.0, "cfg": {"SPREAD_USD": 30.0, "MIN_CANDLES": 600}},
 }
 MSG_EXPIRE = "⏱ این سیگنال منقضی شد."
-MSG_TP_A = {1: "تی‌پی اول تاچ شد ✅\nریوارد ۲", 2: "🎯 فول تی‌پی شد ✅\n\nنوش جان همه شما عزیزان 🌹"}
+MSG_TP_A = {1: "🎯 تی‌پی اول تاچ شد ✅", 2: "🎯 تی‌پی دوم تاچ شد ✅", 3: "🎯 تی‌پی سوم تاچ شد ✅", 4: "🎯 فول تی‌پی شد ✅\n\nنوش جان همه شما عزیزان 🌹"}
 
 # ------------------------------------------------------------------ data
 def fetch_index(code, region):
