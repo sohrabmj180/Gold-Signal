@@ -16,5 +16,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests
-      - name: Probe free Yahoo chart symbols and intervals
+      - name: Probe free Yahoo and AlgoSpecial Brent feeds
         run: python brent_probe.py
