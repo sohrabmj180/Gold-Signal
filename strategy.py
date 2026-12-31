@@ -252,10 +252,11 @@ def evaluate_at(df, i, ctx=None, news=None):
     if R > C.R_MAX_ATR * atr:
         return hold("sl_too_wide", side)
     tp = entry + C.RR * R if buy else entry - C.RR * R
+    decimals = int(getattr(C, "PRICE_DECIMALS", 2))
     return {"status": "SIGNAL", "reason": None, "side": side, "time_utc": close_ts.isoformat(),
-            "reference_price": round(c, 2), "entry": round(entry, 2), "sl": round(sl, 2), "tp": round(tp, 2),
-            "r": round(R, 2), "sl_distance": round(R, 2), "tp_distance": round(C.RR * R, 2),
-            "atr": round(atr, 2), "adx": round(float(r["adx"]), 2), "above_ema200": bool(c > e200),
+            "reference_price": round(c, decimals), "entry": round(entry, decimals), "sl": round(sl, decimals), "tp": round(tp, decimals),
+            "r": round(R, decimals), "sl_distance": round(R, decimals), "tp_distance": round(C.RR * R, decimals),
+            "atr": round(atr, decimals), "adx": round(float(r["adx"]), 2), "above_ema200": bool(c > e200),
             "touch_time_utc": touch_open.isoformat(), "source_type": C.SOURCE_TYPE}
 
 def check_hit(sig, candle):
