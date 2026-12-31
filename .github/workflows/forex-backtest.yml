@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy requests tzdata
+        run: pip install pandas numpy requests tzdata matplotlib
       - name: Run FX backtests (read-only)
         run: python forex_backtest.py
       - name: Upload report
