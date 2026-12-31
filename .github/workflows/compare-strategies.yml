@@ -1,0 +1,31 @@
+name: Strategy comparison (read only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: strategy-comparison
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy requests matplotlib tzdata
+      - name: Run comparison
+        run: python tools/compare_strategies.py
+        env:
+          TD_KEY: ${{ secrets.TD_KEY }}
+      - name: Save report
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add strategy_comparison.txt strategy_comparison.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Add read-only strategy comparison report"
+          git pull --rebase
+          git push
