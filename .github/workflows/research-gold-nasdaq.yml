@@ -9,6 +9,7 @@ permissions:
   contents: write
 # Read-only research; no production signal workflow is called.
 # Gold tries Twelve Data first, then FXEmpire/OANDA CFD.
+# Keltner squeeze indicator uses an explicit dataframe column.
 concurrency:
   group: strategy-research-gold-nasdaq
   cancel-in-progress: false
