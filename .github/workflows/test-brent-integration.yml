@@ -1,4 +1,4 @@
-name: Test FXEmpire Brent integration
+name: Test FXEmpire Brent integration (validated)
 
 on:
   workflow_dispatch:
