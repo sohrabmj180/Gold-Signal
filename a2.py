@@ -1,6 +1,6 @@
 """
 a2.py - setup A (EMA pullback) on the 5-MINUTE timeframe with the NEW trade management, for XAUUSD, US30 and NAS100.   Run:  python a2.py
-Env: TG_TOKEN, TG_CHAT_ID, TD_KEY (gold M5, Twelve Data), ITICK_KEY (indices: iTick M5 candles).
+Env: TG_TOKEN, TG_CHAT_ID, TD_KEY (gold M5, Twelve Data). Index candles use Yahoo Finance via liqx.py.
 The rules of setup A are unchanged and still counted in CANDLES (EMA 20/50/200, pullback within 5 candles, cooldown 8 candles ...),
 so on M5 every window is three times shorter in real time than it was on M15.
 The ENTRY rules are exactly setup A (strategy.evaluate_at). What changed is the trade management:
