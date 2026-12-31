@@ -2,7 +2,7 @@
 """
 liqx.py - US30, NAS100 and Brent signal data.
 US30/NAS100: Yahoo Finance, 5-minute candles.
-BRENT: Biquote UKOIL OTC CFD, 5-minute candles (public API, no key).
+BRENT: FXEmpire/OANDA BCO/USD CFD, completed 5-minute candles.
 iTick is disabled. Gold engine and configuration are not modified.
 """
 
