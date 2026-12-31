@@ -1,7 +1,7 @@
 
 """
 liqx.py - US30 and NAS100 index signal data.
-Data source: Yahoo Finance, 5-minute candles.
+Data source: Yahoo Finance only, 5-minute candles. iTick is disabled.
 US30  = ^DJI
 NAS100 = ^NDX
 
@@ -25,17 +25,10 @@ import liq
 
 
 YAHOO_HOST = "https://query1.finance.yahoo.com/v8/finance/chart/"
-ITICK_HOST = "https://api-free.itick.org"
 
 # Use the continuously traded futures contracts as Yahoo fallbacks for US indices.
 YAHOO_SYMBOLS = {"US30": "YM=F", "NAS100": "NQ=F", "BRENT": "BZ=F"}
 YAHOO_ALTERNATES = {"US30": "^DJI", "NAS100": "^NDX", "BRENT": "BZ=F"}
-ITICK_SYMBOLS = {
-    "US30": ("indices", "US30", "GB"),
-    "NAS100": ("indices", "NAS100", "GB"),
-    "BRENT": ("forex", "UKOIL", "GB"),
-}
-
 def _valid_frame(rows, code, limit):
     if not rows:
         raise RuntimeError(f"No OHLC candles received for {code}")
@@ -55,32 +48,6 @@ def _valid_frame(rows, code, limit):
     if len(df) < 250:
         raise RuntimeError(f"Not enough candles for {code}: {len(df)}")
     return df[["Open", "High", "Low", "Close"]].astype(float)
-
-def _fetch_itick(code, limit, get=requests.get):
-    key = os.getenv("ITICK_KEY2") or os.getenv("ITICK_KEY")
-    if not key:
-        raise RuntimeError("ITICK_KEY is not configured")
-    product, symbol, region = ITICK_SYMBOLS[code]
-    url = f"{ITICK_HOST}/{product}/kline"
-    r = get(url, params={"region": region, "code": symbol, "kType": 2, "limit": max(300, int(limit))},
-            headers={"accept": "application/json", "token": key}, timeout=25)
-    if r.status_code != 200:
-        raise RuntimeError(f"iTick HTTP {r.status_code} for {code}")
-    payload = r.json()
-    data = payload.get("data") if isinstance(payload, dict) else None
-    if isinstance(data, dict):
-        data = data.get("list") or data.get("data") or data.get("items")
-    rows = []
-    for item in data or []:
-        try:
-            ts = float(item.get("t"))
-            if ts > 1e11:
-                ts /= 1000.0
-            rows.append({"Time": ts, "Open": item.get("o"), "High": item.get("h"),
-                         "Low": item.get("l"), "Close": item.get("c")})
-        except (TypeError, ValueError, AttributeError):
-            continue
-    return _valid_frame(rows, code, limit)
 
 def _fetch_yahoo(code, limit, get=requests.get):
     errors = []
@@ -118,24 +85,11 @@ def _fetch_yahoo(code, limit, get=requests.get):
 
 
 def fetch_itick(code, region=None, limit=800, get=requests.get):
-    """Compatibility fetcher: iTick primary, Yahoo futures as fallback for all three instruments."""
+    """Legacy-compatible name; fetches Yahoo Finance only. No iTick requests or keys."""
     code = str(code).upper().strip()
-    if code not in ITICK_SYMBOLS:
+    if code not in YAHOO_SYMBOLS:
         raise RuntimeError("Unsupported instrument: " + code)
-    errors = []
-    try:
-        df = _fetch_itick(code, limit, get=get)
-        print(f"{code}: iTick | {len(df)} candles | Latest: {df.index[-1]}")
-        return df
-    except Exception as e:
-        errors.append("iTick: " + type(e).__name__ + " - " + str(e)[:180])
-    try:
-        df = _fetch_yahoo(code, limit, get=get)
-        print(f"{code}: Yahoo futures {YAHOO_SYMBOLS[code]} | {len(df)} candles | Latest: {df.index[-1]}")
-        return df
-    except Exception as e:
-        errors.append("Yahoo: " + type(e).__name__ + " - " + str(e)[:180])
-    raise RuntimeError(f"{code} data unavailable; " + " | ".join(errors))
+    return _fetch_yahoo(code, limit, get=get)
 
 
 COMMON = {
