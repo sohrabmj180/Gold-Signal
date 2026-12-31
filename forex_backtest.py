@@ -1,4 +1,4 @@
-"""Read-only A2 backtest for FX pairs using FXEmpire/OANDA M5 candles."""
+"""Read-only A2 backtest for FX, metals and crypto using FXEmpire/OANDA M5 candles."""
 import json, traceback, datetime as dt
 import pandas as pd
 import config as C
@@ -11,6 +11,7 @@ PAIRS = {
  "usdjpy":{"name":"USDJPY","instrument":"USD/JPY","pip":0.01,"decimals":3,"spread":1.8},
  "gbpusd":{"name":"GBPUSD","instrument":"GBP/USD","pip":0.0001,"decimals":5,"spread":2.0},
  "xagusd":{"name":"XAGUSD","instrument":"XAG/USD","pip":0.01,"decimals":3,"spread":3.0},
+ "btcusd":{"name":"BTCUSD","instrument":"BTC/USD","pip":10.0,"decimals":2,"spread":3.0},
 }
 SL_PIPS, TP_PIPS, N_TP, LIMIT = 60, 120, 2, 800
 
@@ -61,7 +62,7 @@ def backtest(key):
  return {"pair":p["name"],"source":"FXEmpire/OANDA","timeframe":"M5","candles":len(df),
   "from_utc":df.index[0].isoformat(),"to_utc":df.index[-1].isoformat(),
   "last_close":round(float(df["Close"].iloc[-1]),p["decimals"]),
-  "spread_cost_assumption_pips_round_trip":p["spread"],"SL_pips":SL_PIPS,"TP1_pips":TP_PIPS,"TP2_pips":240,
+  "spread_cost_assumption_pips_round_trip":p["spread"],"spread_cost_assumption_price_units":round(p["spread"]*p["pip"],p["decimals"]),"SL_pips":SL_PIPS,"TP1_pips":TP_PIPS,"TP2_pips":240,
   "closed_trades":len(closed),"wins":len(wins),"losses":len(losses),
   "win_rate_pct":round(100*len(wins)/len(closed),2) if closed else 0,
   "profit_factor_net":round(pf,3) if pf is not None else None,
@@ -71,7 +72,7 @@ def backtest(key):
 
 def main():
  report={"created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
-  "method":"A2 EMA pullback; 800 or fewer closed M5 candles; 60-pip SL, 120/240-pip TP; conservative same-candle SL priority; assumed round-trip spread deducted once; 50% size at TP1 and 50% at TP2; no Telegram or live state changes.",
+  "method":"A2 EMA pullback; 800 or fewer closed M5 candles; per-instrument pip scale; 60-pip SL, 120/240-pip TP; conservative same-candle SL priority; assumed round-trip spread deducted once; 50% size at TP1 and 50% at TP2; no Telegram or live state changes.",
   "results":[],"errors":[]}
  for key in PAIRS:
   try:
