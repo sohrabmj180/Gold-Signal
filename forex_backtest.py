@@ -10,6 +10,7 @@ PAIRS = {
  "eurusd":{"name":"EURUSD","instrument":"EUR/USD","pip":0.0001,"decimals":5,"spread":1.5},
  "usdjpy":{"name":"USDJPY","instrument":"USD/JPY","pip":0.01,"decimals":3,"spread":1.8},
  "gbpusd":{"name":"GBPUSD","instrument":"GBP/USD","pip":0.0001,"decimals":5,"spread":2.0},
+ "xagusd":{"name":"XAGUSD","instrument":"XAG/USD","pip":0.01,"decimals":3,"spread":3.0},
 }
 SL_PIPS, TP_PIPS, N_TP, LIMIT = 60, 120, 2, 800
 
