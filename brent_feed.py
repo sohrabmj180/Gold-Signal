@@ -6,7 +6,7 @@ import requests
 
 FXEMPIRE_CANDLES = "https://p.fxempire.com/oanda/candles/latest"
 INSTRUMENT = "BCO/USD"
-GRANULARITIES = {"5M": ("M5", 5), "1H": ("H1", 60)}
+GRANULARITIES = {"5M": ("M5", 5), "15M": ("M15", 15), "1H": ("H1", 60)}
 
 
 def fetch_oanda_cfd_ohlc(instrument, tf="5M", limit=800, get=requests.get):
