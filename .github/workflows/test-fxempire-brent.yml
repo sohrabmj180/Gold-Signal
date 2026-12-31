@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/test-fxempire-brent.yml"
+      - "tools/fxempire_probe.py"
 
 permissions:
   contents: read
