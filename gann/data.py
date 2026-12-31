@@ -58,7 +58,9 @@ def _yahoo_fetch(symbol, tf, limit, get=requests.get):
     df = pd.DataFrame(rows, columns=["t", "Open", "High", "Low", "Close"])
     df.index = pd.to_datetime(df.pop("t"), unit="s", utc=True)
     df = df[~df.index.duplicated(keep="last")].sort_index()
-    return df.tail(int(limit)).astype(float)
+    df = df.tail(int(limit)).astype(float)
+    df.attrs["source"] = "Yahoo BZ=F"
+    return df
 
 def fetch(symbol, tf, limit, get=requests.get):
     s, key = SYMBOLS[symbol], _key()
