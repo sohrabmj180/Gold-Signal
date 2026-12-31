@@ -39,10 +39,10 @@ def indicators(df):
     d["ema50"]=c.ewm(span=50,adjust=False).mean()
     d["ema200"]=c.ewm(span=200,adjust=False).mean()
     delta=c.diff()
-    gain=delta.clip(lower=0).rolling(2).mean()
-    loss=(-delta.clip(upper=0)).rolling(2).mean()
+    gain=delta.clip(lower=0).ewm(alpha=1/2,adjust=False).mean()
+    loss=(-delta.clip(upper=0)).ewm(alpha=1/2,adjust=False).mean()
     rs=gain/loss.replace(0,np.nan)
-    d["rsi2"]=100-100/(1+rs)
+    d["rsi2"]=(100-100/(1+rs)).where(loss>0,100.0)
     d["bbmid"]=c.rolling(20).mean()
     sd=c.rolling(20).std(ddof=0)
     d["bbup"]=d.bbmid+2*sd
@@ -57,8 +57,10 @@ def simulate(df, entries, stop_dist, target_r, max_bars, spread, slippage, exit_
     # Signal on close i; enter at next candle open. Stop wins if stop and target touch in same candle.
     trades=[]
     idx=df.index
+    next_available_index=0
     for i,side in entries:
-        if i+1>=len(df): continue
+        # One position at a time: the next entry must occur after the prior exit.
+        if i+1>=len(df) or i+1<=next_available_index: continue
         atr=float(df.atr.iloc[i])
         if not np.isfinite(atr) or atr<=0: continue
         entry=float(df.Open.iloc[i+1])
@@ -86,6 +88,7 @@ def simulate(df, entries, stop_dist, target_r, max_bars, spread, slippage, exit_
         trades.append({"side":side,"entry_time":idx[i+1].isoformat(),"exit_time":idx[exit_i].isoformat(),
                        "entry":entry,"exit":exit_px,"reason":reason,"gross":gross,"cost":cost,
                        "net":net,"R":net/risk})
+        next_available_index=exit_i
     return trades
 
 def stats(trades):
@@ -106,8 +109,9 @@ def rsi_entries(d, low=10, high=90):
     for i in range(201,len(d)-1):
         r=float(d.rsi2.iloc[i]); c=float(d.Close.iloc[i]); e=float(d.ema200.iloc[i])
         if not np.isfinite(r+e): continue
-        if c>e and r<low: out.append((i,"BUY"))
-        elif c<e and r>high: out.append((i,"SELL"))
+        prev=float(d.rsi2.iloc[i-1])
+        if c>e and prev>=low and r<low: out.append((i,"BUY"))
+        elif c<e and prev<=high and r>high: out.append((i,"SELL"))
     return out
 
 def keltner_entries(d):
