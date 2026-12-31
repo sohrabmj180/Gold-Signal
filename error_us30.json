@@ -1,0 +1,5 @@
+{
+ "time_utc": "2026-12-31T04:55:35.316192+00:00",
+ "error": "RuntimeError('US30 data unavailable; iTick: RuntimeError - iTick HTTP 401 for US30 | Yahoo: RuntimeError - No OHLC candles received for US30')",
+ "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 288, in main\n    run_one(key, **kw)\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 272, in run_one\n    return liq.run(\n           ^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liq.py\", line 435, in run\n    df = clean_candles(fetch(), now)\n                       ^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 265, in <lambda>\n    fetch_itick(\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 127, in fetch_itick\n    raise RuntimeError(f\"{code} data unavailable; \" + \" | \".join(errors))\nRuntimeError: US30 data unavailable; iTick: RuntimeError - iTick HTTP 401 for US30 | Yahoo: RuntimeError - No OHLC candles received for US30\n"
+}
