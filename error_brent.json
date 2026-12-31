@@ -1,5 +1,0 @@
-{
- "time_utc": "2026-12-31T05:05:37.750281+00:00",
- "error": "RuntimeError('Yahoo sources failed; BZ=F: RuntimeError - No OHLC candles received for BRENT')",
- "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 252, in main\n    run_one(key, **kw)\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 236, in run_one\n    return liq.run(\n           ^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liq.py\", line 435, in run\n    df = clean_candles(fetch(), now)\n                       ^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 229, in <lambda>\n    fetch_market_data(\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 91, in fetch_market_data\n    return _fetch_yahoo(code, limit, get=get)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Gold-Signal/Gold-Signal/liqx.py\", line 83, in _fetch_yahoo\n    raise RuntimeError(\"Yahoo sources failed; \" + \" | \".join(errors))\nRuntimeError: Yahoo sources failed; BZ=F: RuntimeError - No OHLC candles received for BRENT\n"
-}
