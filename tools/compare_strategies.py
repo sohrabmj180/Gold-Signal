@@ -1,4 +1,5 @@
 """Read-only apples-to-apples M5 replay of live A2 and liquidity strategies.
+Yahoo 5-minute history is requested at 60 days to avoid the short 5-day sample cap.
 Uses the same candle stream per instrument; never sends Telegram messages or edits live state.
 """
 import os, json, sys
