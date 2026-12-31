@@ -114,6 +114,16 @@ def update_state(state, h1, now, h4=None):
     them) are dropped immediately -> NO_TRADE, and the search for new anchors starts in the same call."""
     now = pd.Timestamp(now)
     st = copy.deepcopy(state)
+    # Manual anchors cannot be trusted if the rolling data window begins after
+    # the newer anchor: a break may have occurred in the missing interval.
+    if K.get("ANCHOR_MODE") == "manual":
+        manual = manual_anchors()
+        if manual is not None:
+            newer = max(pd.Timestamp(manual["high"]["time"]), pd.Timestamp(manual["low"]["time"]))
+            if h1.empty or h1.index.min() > newer:
+                st.update(status="NO_TRADE", reason="INSUFFICIENT_HISTORY_FOR_MANUAL_ANCHORS",
+                          anchors=None, created_at=None)
+                return st
     if h4 is None:
         h4 = h4_from_h1(h1, now)
     if st["status"] == "VALID":
