@@ -1,4 +1,4 @@
-name: Brent feed diagnostic
+name: Brent feed diagnostic v2
 on:
   push:
     branches: [main]
@@ -16,5 +16,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests
-      - name: Probe free Yahoo and AlgoSpecial Brent feeds
+      - name: Probe Yahoo, AlgoSpecial and Biquote Brent feeds
         run: python brent_probe.py
