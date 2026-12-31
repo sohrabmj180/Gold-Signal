@@ -1,0 +1,27 @@
+name: Test FXEmpire Brent integration
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "brent_feed.py"
+      - "liqx.py"
+      - "gann/data.py"
+      - "tools/test_brent_feed.py"
+      - ".github/workflows/test-brent-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check pandas numpy requests
+      - name: Validate FXEmpire Brent M5 and H1 feeds
+        run: python tools/test_brent_feed.py
