@@ -74,6 +74,11 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
     fetch = fetch or D.fetch
     j = lambda n: os.path.join(workdir, n)
     h1, m5 = fetch(symbol, "1H", 800), fetch(symbol, "5M", 1500)
+    configured_mode = K.get("MODE")
+    data_source = m5.attrs.get("source", "unknown")
+    # Never publish live signals from the Yahoo futures proxy until its price basis is owner-validated.
+    if data_source != "iTick":
+        K.SETTINGS["MODE"] = "shadow"
     st = _read(j(STATE), {"anchors": A.new_state(), "last_scanned": None, "seen": []})
     prev_status = st["anchors"]["status"]
     st["anchors"] = A.update_state(st["anchors"], h1, now)
@@ -184,7 +189,7 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
                                      "state": e["state"], "tp_hit": e["tp_hit"], "result_r": e["result_r"], "ambiguous": e["ambiguous"], "note": e["note"]} for e in trade_events])
     _append(j(MESSAGES), MSG_COLS, [{k: v for k, v in m.items() if k in MSG_COLS} for m in messages])                                    # what WOULD be sent to the channel (shadow: nothing is sent)
     age = (now - last_close_t).total_seconds() / 60 if last_close_t is not None else None
-    status = {"generated_at": now.isoformat(), "mode": "LIVE" if live else "SHADOW", "symbol": symbol, "anchors_status": anc["status"], "reason": anc["reason"],
+    status = {"generated_at": now.isoformat(), "mode": "LIVE" if live else "SHADOW", "data_source": data_source, "symbol": symbol, "anchors_status": anc["status"], "reason": anc["reason"],
               "setup_state": ("WAITING_FOR_LEVEL" if not active else "; ".join(f"{x['type']} {x['side']} {x['state']}" for x in active)) if anc["status"] == "VALID" else "NO_TRADE",
               "active_setups": active, "open_trades": [{k: x[k] for k in ("id", "side", "type", "state", "entry", "sl_now", "tp_hit", "tps")} for x in book.open_trades()],
               "new_messages": [m["kind"] for m in messages], "chart_error": chart_error, "new_signals": [{k: g[k] for k in ("type", "side", "target", "reference_price", "sl", "risk", "tps", "score")} for g in signals],
@@ -193,6 +198,7 @@ def run(symbol=None, now=None, fetch=None, workdir="."):
               "market_open": bool(age is not None and age <= 15), "new_events": [T.log_line(e) for e in new_events]}
     _write(j(STATE), json.dumps(st, ensure_ascii=False, indent=1))                # again, now with the message ids
     _write(j(STATUS), json.dumps({k: v for k, v in status.items() if k != "generated_at"} | {"generated_at": status["generated_at"]}, ensure_ascii=False, indent=1, default=str))
+    K.SETTINGS["MODE"] = configured_mode
     return status
 
 def main():
