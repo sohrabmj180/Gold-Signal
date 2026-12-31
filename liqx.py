@@ -142,7 +142,7 @@ PROFILES = {
             COMMON,
             LIQ_PIP_USD=0.01,
             LIQ_SL_PIPS=70,
-            LIQ_TP_PIPS=50,
+            LIQ_TP_PIPS=70,
             LIQ_MIN_DIST=0.40,
             LIQ_MAX_DIST=1.90,
             LIQ_STATE_FILE="brent_state.json",
