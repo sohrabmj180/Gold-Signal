@@ -2,7 +2,7 @@ var ZM=(function(){
 var TG="https://t.me/Zmaxglobal";
 var NAV=[["home","index.html","🏠","صفحه اصلی"],["gold","gold.html","🥇","سیگنال طلا"],["us30","us30.html","🏛️","سیگنال داوجونز"],["nas100","nas100.html","💻","سیگنال نزدک"],["brent","brent.html","🛢️","سیگنال نفت برنت"]];
 var INST={
- gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"signal.json",log:"liq_log.csv",asig:"a2_gold_signal.json",alog:"a2_gold_log.csv"},
+ gold:{name:"طلا",en:"XAU/USD",tv:"OANDA:XAUUSD",sig:"",log:"",asig:"a2_gold_signal.json",alog:"a2_gold_log.csv"},
  us30:{name:"داوجونز",en:"US30",tv:"TVC:DJI",sig:"",log:"",asig:"a2_us30_signal.json",alog:"a2_us30_log.csv"},
  nas100:{name:"نزدک",en:"NAS100",tv:"NASDAQ:NDX",sig:"",log:"",asig:"a2_nas100_signal.json",alog:"a2_nas100_log.csv"},
  brent:{name:"نفت برنت",en:"BRENT",tv:"OANDA:BCOUSD",sig:"",log:"",asig:"a2_brent_signal.json",alog:"a2_brent_log.csv"}
@@ -22,7 +22,7 @@ function parseCSV(t){
 }
 function getJSON(u){return fetch(u+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function getCSV(u){return fetch(u+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(parseCSV)}
-/* setup A rows have the same columns as the liquidity log, so one weekly chart can show both */
+/* Production signals and statistics use setup A only. */
 function normA(rows){
   return rows.filter(function(r){return r.created_utc}).map(function(r){
     return {created_utc:r.created_utc,side:r.side,status:r.status,tp_hit:r.tp_hit,entry_time_utc:r.entry_time_utc,src:"A"};
@@ -126,14 +126,14 @@ function home(){
   +'<p class="p">زیمکس گلوبال یک کانال تحلیل و سیگنال‌دهی در بازار فارکس و شاخص‌های جهانی است. فارکس (Forex) بزرگ‌ترین بازار مالی دنیاست؛ ارزها، فلزات گران‌بها مثل طلا و شاخص‌های سهام آمریکا در روزهای کاری تقریباً شبانه‌روز معامله می‌شوند و قیمت آن‌ها هر لحظه تغییر می‌کند.</p>'
   +'<p class="p">در کانال ما در چهار بخش سیگنال ارائه می‌شود: <b>طلا (XAU/USD)</b>، <b>شاخص داوجونز (US30)</b>، <b>شاخص نزدک (NAS100)</b> و <b>نفت برنت (BRENT)</b>.</p>'
   +'<p class="p"><b>الگوی A (پولبک):</b> در طلا، داوجونز، نزدک و برنت، سیگنال ورود لحظه‌ای بر پایه‌ی پولبک قیمت به میانگین متحرک در تایم‌فریم ۵ دقیقه منتشر می‌شود. همراه هر سیگنال اعلام می‌شود که ورود فعال است. حد ضرر ۶۰ پیپ و دو هدف ۱۲۰ و ۲۴۰ پیپ دارد و رسیدن قیمت به هدف در کانال اطلاع داده می‌شود.</p>'
-  +'<p class="p"><b>اردر نقدینگی (بخش طلا):</b> سقف‌ها و کف‌های نقدینگی، یعنی نقطه‌هایی که معامله‌گران زیادی حد ضرر خود را پشت آن‌ها گذاشته‌اند و قیمت معمولاً برای جمع کردن آن به سمتشان می‌رود، شناسایی می‌شوند و سیگنال اردر گذاری <b>قبل از رسیدن قیمت</b> با حد ضرر و چهار هدف در کانال منتشر می‌شود.</p>'
+
   +'<p class="p">مدیر کانال: <b>علیرضا نیازی</b></p>'
   +'</div>'
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">قیمت لحظه‌ای</h2>'
   +['gold','us30','nas100','brent'].map(function(k){return '<div class="n" style="margin:6px 4px 2px">'+INST[k].name+' ('+INST[k].en+')</div><div class="c quote" id="q-'+k+'"></div>'}).join("")
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">آمار هفتگی سیگنال‌ها</h2>'
   +['gold','us30','nas100','brent'].map(function(k){return '<div class="c"><h2>'+INST[k].name+'</h2><div id="wk-'+k+'"><div class="n">در حال بارگذاری...</div></div><div id="sm-'+k+'" style="margin-top:8px"></div></div>'}).join("")
-  +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و عددها مستقیم از ثبت سیگنال‌های ربات محاسبه می‌شوند. اردرهای نقدینگی و سیگنال‌های الگوی A هر دو در همین ستون‌ها حساب می‌شوند.</div>';
+  +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و آمار فقط از سیگنال‌های واقعی الگوی A محاسبه می‌شود.</div>';
   ['gold','us30','nas100','brent'].forEach(function(k){
     quote("q-"+k,INST[k].tv); fillWeekly("wk-"+k,"sm-"+k,INST[k]);
   });
@@ -211,7 +211,7 @@ function instPage(key){
       el("last").textContent=last?("آخرین سیگنال: "+lastLabel(last)+" — "+fa(last.created_utc)):"هنوز سیگنالی منتشر نشده است.";
       el("wk-"+key).innerHTML=rows.length?('<div class="wk">'+weeklySVG(rows)+'</div>'+LEGEND):"";
     });
-    if(key==="gold")fetch("error.json?t="+Date.now()).then(function(r){el("err").style.display=r.ok?"block":"none"}).catch(function(){});
+    if(key==="gold")fetch("error_a2_gold.json?t="+Date.now()).then(function(r){el("err").style.display=r.ok?"block":"none"}).catch(function(){});
   }
   load(); setInterval(load,60000);
 }

@@ -17,12 +17,13 @@
     3560.33
    ],
    "created": "2026-12-31T05:50:00+00:00",
-   "status": "PENDING",
+   "status": "CANCELLED",
    "tp_hit": 0,
    "entry_time": null,
-   "close_time": null,
+   "close_time": "2026-12-31T06:25:05.678Z",
    "msg_id": 494,
-   "age": 6
+   "age": 6,
+   "cancel_reason": "LIQ strategy disabled; setup A only"
   }
  },
  "used": [
