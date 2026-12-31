@@ -33,7 +33,7 @@ MSG_TP_A = {1: "تی‌پی اول تاچ شد ✅\nریوارد ۲", 2: "🎯 �
 
 # ------------------------------------------------------------------ data
 def fetch_index(code, region):
-    return liqx.fetch_itick(code, region, a2("A2_M5_LIMIT"))        # 5-minute candles, used as they are
+    return liqx.fetch_market_data(code, region, a2("A2_M5_LIMIT"))        # 5-minute candles, used as they are
 
 # ------------------------------------------------------------------ chart + caption
 def make_chart_a(df, sig, path, title):
