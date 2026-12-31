@@ -14,51 +14,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe FXEmpire Brent M5 instrument identifiers
-        run: |
-          python - <<'PY'
-          import json
-          import requests
-          from datetime import datetime, timezone
-
-          url = "https://p.fxempire.com/oanda/candles/latest"
-          candidates = ["BCO/USD", "BCO_USD", "BCOUSD", "BRENT/USD", "UKOIL/USD"]
-          headers = {
-              "User-Agent": "Mozilla/5.0 (compatible; Gold-Signal/1.0)",
-              "Accept": "application/json"
-          }
-          good = []
-          for instrument in candidates:
-              params = {
-                  "instrument": instrument,
-                  "granularity": "M5",
-                  "count": 5,
-                  "alignmentTimezone": "UTC"
-              }
-              try:
-                  r = requests.get(url, params=params, headers=headers, timeout=20)
-                  print(f"\nINSTRUMENT={instrument} HTTP={r.status_code}")
-                  if r.status_code != 200:
-                      print(r.text[:250])
-                      continue
-                  data = r.json()
-                  if isinstance(data, dict):
-                      candles = data.get("candles") or data.get("latestCandles") or []
-                  elif isinstance(data, list):
-                      candles = data
-                  else:
-                      candles = []
-                  print("RESPONSE_TYPE:", type(data).__name__)
-                  print("TOP_LEVEL:", list(data)[:12] if isinstance(data, dict) else "list")
-                  print("CANDLES_COUNT:", len(candles))
-                  if candles:
-                      print("LATEST_CANDLE:", json.dumps(candles[-1], ensure_ascii=False)[:1200])
-                      good.append((instrument, len(candles)))
-                  else:
-                      print("BODY:", json.dumps(data, ensure_ascii=False)[:800])
-              except Exception as e:
-                  print(f"ERROR {instrument}: {type(e).__name__}: {e}")
-          if not good:
-              raise SystemExit("No candidate returned candle data. Keep Biquote active; do not switch production.")
-          print("\nWORKING_CANDIDATES:", good)
-          PY
+      - name: Install test dependency
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Validate FXEmpire Brent M5 history and closed candles
+        run: python tools/fxempire_probe.py
