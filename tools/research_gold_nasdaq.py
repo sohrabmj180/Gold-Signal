@@ -50,7 +50,7 @@ def indicators(df):
     d["kelmid"]=c.ewm(span=20,adjust=False).mean()
     d["kelup"]=d.kelmid+1.5*d.atr
     d["keldn"]=d.kelmid-1.5*d.atr
-    d["squeeze"]=(d.bbup<d.kelup)&(d.bbdn>d.keldn)
+    d["squeeze_on"]=(d.bbup<d.kelup)&(d.bbdn>d.keldn)
     return d.replace([np.inf,-np.inf],np.nan)
 
 def simulate(df, entries, stop_dist, target_r, max_bars, spread, slippage, exit_signals=None, label=""):
@@ -113,7 +113,7 @@ def rsi_entries(d, low=10, high=90):
 def keltner_entries(d):
     out=[]
     for i in range(201,len(d)-1):
-        if not bool(d.squeeze.iloc[max(0,i-5):i].any()): continue
+        if not bool(d["squeeze_on"].iloc[max(0,i-5):i].any()): continue
         c=float(d.Close.iloc[i]); p=float(d.Close.iloc[i-1])
         up=float(d.kelup.iloc[i]); dn=float(d.keldn.iloc[i])
         if c>up and p<=float(d.kelup.iloc[i-1]) and c>float(d.ema50.iloc[i])>float(d.ema200.iloc[i]):
