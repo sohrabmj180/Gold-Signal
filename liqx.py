@@ -29,6 +29,7 @@ ITICK_HOST = "https://api-free.itick.org"
 
 # Use the continuously traded futures contracts as Yahoo fallbacks for US indices.
 YAHOO_SYMBOLS = {"US30": "YM=F", "NAS100": "NQ=F", "BRENT": "BZ=F"}
+YAHOO_ALTERNATES = {"US30": "^DJI", "NAS100": "^NDX", "BRENT": "BZ=F"}
 ITICK_SYMBOLS = {
     "US30": ("indices", "US30", "GB"),
     "NAS100": ("indices", "NAS100", "GB"),
@@ -82,29 +83,39 @@ def _fetch_itick(code, limit, get=requests.get):
     return _valid_frame(rows, code, limit)
 
 def _fetch_yahoo(code, limit, get=requests.get):
-    symbol = YAHOO_SYMBOLS[code]
-    r = get(YAHOO_HOST + symbol, params={"range": "5d", "interval": "5m", "events": "history",
-             "includePrePost": "true"}, headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
-             "Accept": "application/json"}, timeout=25)
-    if r.status_code != 200:
-        raise RuntimeError(f"Yahoo HTTP {r.status_code} for {code}")
-    payload = r.json()
-    chart = payload.get("chart", {})
-    if chart.get("error") or not chart.get("result"):
-        raise RuntimeError(f"Yahoo returned no data for {code}")
-    result = chart["result"][0]
-    quote = result.get("indicators", {}).get("quote", [{}])[0]
-    rows = []
-    for i, ts in enumerate(result.get("timestamp") or []):
+    errors = []
+    symbols = list(dict.fromkeys([YAHOO_SYMBOLS[code], YAHOO_ALTERNATES[code]]))
+    for symbol in symbols:
         try:
-            vals = [quote[k][i] for k in ("open", "high", "low", "close")]
-            if any(v is None for v in vals):
-                continue
-            o, h, l, c = map(float, vals)
-            rows.append({"Time": float(ts), "Open": o, "High": h, "Low": l, "Close": c})
-        except (IndexError, TypeError, ValueError, KeyError):
-            continue
-    return _valid_frame(rows, code, limit)
+            encoded = requests.utils.quote(symbol, safe="")
+            r = get(YAHOO_HOST + encoded, params={"range": "5d", "interval": "5m", "events": "history",
+                     "includePrePost": "false"}, headers={"User-Agent": "Mozilla/5.0 (compatible; ZMAXGlobal/1.0)",
+                     "Accept": "application/json"}, timeout=25)
+            if r.status_code != 200:
+                raise RuntimeError(f"Yahoo HTTP {r.status_code}")
+            payload = r.json()
+            chart = payload.get("chart", {})
+            if chart.get("error") or not chart.get("result"):
+                raise RuntimeError("Yahoo returned no result")
+            result = chart["result"][0]
+            quote = result.get("indicators", {}).get("quote", [{}])[0]
+            rows = []
+            for i, ts in enumerate(result.get("timestamp") or []):
+                try:
+                    vals = [quote[k][i] for k in ("open", "high", "low", "close")]
+                    if any(v is None for v in vals):
+                        continue
+                    o, h, l, c = map(float, vals)
+                    rows.append({"Time": float(ts), "Open": o, "High": h, "Low": l, "Close": c})
+                except (IndexError, TypeError, ValueError, KeyError):
+                    continue
+            df = _valid_frame(rows, code, limit)
+            print(f"{code}: Yahoo {symbol} | {len(df)} candles | Latest: {df.index[-1]}")
+            return df
+        except Exception as e:
+            errors.append(f"{symbol}: {type(e).__name__} - {str(e)[:100]}")
+    raise RuntimeError("Yahoo sources failed; " + " | ".join(errors))
+
 
 def fetch_itick(code, region=None, limit=800, get=requests.get):
     """Compatibility fetcher: iTick primary, Yahoo futures as fallback for all three instruments."""
