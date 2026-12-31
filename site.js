@@ -133,7 +133,7 @@ function home(){
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">قیمت لحظه‌ای</h2>'
   +['gold','us30','nas100','brent','btcusd'].map(function(k){return '<div class="n" style="margin:6px 4px 2px">'+INST[k].name+' ('+INST[k].en+')</div><div class="c quote" id="q-'+k+'"></div>'}).join("")
   +'<h2 style="font-size:17px;margin:16px 4px 8px;color:var(--navy)">آمار هفتگی سیگنال‌ها</h2>'
-  +['gold','us30','nas100','brent'].map(function(k){return '<div class="c"><h2>'+INST[k].name+'</h2><div id="wk-'+k+'"><div class="n">در حال بارگذاری...</div></div><div id="sm-'+k+'" style="margin-top:8px"></div></div>'}).join("")
+  +['gold','us30','nas100','brent','btcusd'].map(function(k){return '<div class="c"><h2>'+INST[k].name+'</h2><div id="wk-'+k+'"><div class="n">در حال بارگذاری...</div></div><div id="sm-'+k+'" style="margin-top:8px"></div></div>'}).join("")
   +'<div class="n" style="margin:0 4px">هر ستون یک هفته (از شنبه) است و آمار فقط از سیگنال‌های واقعی الگوی A محاسبه می‌شود.</div>';
   ['gold','us30','nas100','brent','btcusd'].forEach(function(k){
     quote("q-"+k,INST[k].tv); fillWeekly("wk-"+k,"sm-"+k,INST[k]);
