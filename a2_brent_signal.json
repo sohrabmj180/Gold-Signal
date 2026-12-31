@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-31T14:30:49.890373+00:00",
+ "generated_at": "2026-12-31T14:35:33.714610+00:00",
  "market_open": true,
  "reason": null,
- "last_candle_utc": "2026-12-31T14:25:00+00:00",
- "price": 91.08,
+ "last_candle_utc": "2026-12-31T14:30:00+00:00",
+ "price": 91.28,
  "signals": [],
  "levels": {}
 }
