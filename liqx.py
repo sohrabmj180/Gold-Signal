@@ -20,7 +20,7 @@ import liq
 from brent_feed import fetch_brent_ohlc, fetch_oanda_cfd_ohlc
 
 
-OANDA_CFD_INSTRUMENTS = {"US30": "US30/USD", "NAS100": "NAS100/USD"}
+OANDA_CFD_INSTRUMENTS = {"US30": "US30/USD", "NAS100": "NAS100/USD", "BTCUSD": "BTC/USD"}
 BIQUOTE_OHLC = "https://biquote.io/api/UKOIL/ohlc"
 def _valid_frame(rows, code, limit):
     if not rows:
