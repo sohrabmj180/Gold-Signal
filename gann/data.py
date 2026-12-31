@@ -85,6 +85,7 @@ def fetch(symbol, tf, limit, get=requests.get):
                 df = df.rename(columns={"o": "Open", "h": "High", "l": "Low", "c": "Close"})[["Open", "High", "Low", "Close"]]
                 df = df.apply(pd.to_numeric, errors="coerce").dropna()
                 df = df[~df.index.duplicated(keep="last")].sort_index()
+                df.attrs["source"] = "iTick"
                 if len(df) >= min(100, int(limit)):
                     print(f"{symbol} {tf}: iTick | {len(df)} candles | {df.index[-1]}")
                     return df.tail(int(limit)).astype(float)
